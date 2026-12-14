@@ -12,9 +12,8 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- 載入 Chart.js 視覺化圖表庫 -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <!-- 載入 Firebase SDK (Compat 版支援單一 HTML 直接連線 Auth + Firestore) -->
+  <!-- 載入 Firebase SDK (僅載入 App + Firestore，不需 Auth API Key 驗證) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script>
     tailwind.config = {
@@ -1370,14 +1369,16 @@
           return;
         }
         if (!firebase.apps.length) {
-          firebase.initializeApp(FIREBASE_CONFIG);
+          firebase.initializeApp({
+            projectId: "love-sally",
+            authDomain: "love-sally.firebaseapp.com"
+          });
         }
-        await firebase.auth().signInAnonymously();
         fbDb = firebase.firestore();
         subscribeToCloudRoom(cloudRoomKey);
       } catch (err) {
-        console.warn('Firebase 初始化或權限提示：', err);
-        updateCloudStatusUI(false, `狀態：連線失敗 (${err.code || err.message})，請確認已開啟匿名登入與授權網域`);
+        console.warn('Firebase 初始化提示：', err);
+        updateCloudStatusUI(false, `狀態：連線失敗 (${err.code || err.message})`);
       }
     }
 
