@@ -383,6 +383,42 @@
   <!-- 全域可愛 Toast 提示容器 -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
+  <!-- 回家通關密碼全屏鎖定畫面 (進入網址前必須輸入密碼 0306) -->
+  <div id="home-passcode-overlay"
+    class="fixed inset-0 z-[100] bg-cream-bg/98 backdrop-blur-md flex items-center justify-center p-4"
+    style="background-image: radial-gradient(#F3D8DF 1.5px, transparent 1.5px); background-size: 22px 22px;">
+    <div class="kawaii-card max-w-sm w-full p-7 text-center space-y-5 border-strawberry-dark/70">
+      <!-- 可愛小房子與愛心鑰匙圖示 -->
+      <div class="w-16 h-16 mx-auto rounded-3xl bg-strawberry-light border-2 border-strawberry flex items-center justify-center text-3xl shadow-xs mascot-float">
+        🏡
+      </div>
+      <div class="space-y-1">
+        <span class="px-3 py-0.5 text-[11px] font-black rounded-full bg-pudding text-cocoa border border-pudding-dark/40">
+          💕 專屬窩窩門禁
+        </span>
+        <h2 class="text-2xl font-black text-cocoa tracking-wide pt-1">回家通關密碼</h2>
+        <p class="text-xs font-medium text-cocoa-light">請輸入我們的小窩通關密碼才能開門喔 ✨</p>
+      </div>
+
+      <form id="home-passcode-form" onsubmit="verifyHomePasscode(event)" class="space-y-4">
+        <div>
+          <input type="password" id="home-passcode-input" inputmode="numeric" maxlength="12" autofocus required
+            placeholder="••••"
+            class="kawaii-input w-full text-center tracking-[0.45em] text-2xl font-black py-3 px-4 rounded-2xl border-2 border-strawberry bg-cream-soft text-cocoa focus:outline-none focus:ring-2 focus:ring-strawberry-dark" />
+          <p id="home-passcode-error" class="hidden text-xs font-black text-strawberry-dark mt-2">
+            💦 密碼不對喔～再想一下下吧！
+          </p>
+        </div>
+
+        <button type="submit"
+          class="jelly-btn w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-strawberry-dark to-pink-500 text-white font-black text-sm shadow-md shadow-strawberry/50 flex items-center justify-center gap-2">
+          <span>🔑</span>
+          <span>芝麻開門・回家囉！</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
   <!-- 主內容區塊 -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
@@ -1343,7 +1379,7 @@
         subscribeToCloudRoom(cloudRoomKey);
       } catch (err) {
         console.warn('Firebase 初始化或權限提示：', err);
-        updateCloudStatusUI(false, '狀態：請確認 Firebase 已開啟匿名登入與 Firestore 測試模式 (目前本機離線運作中)');
+        updateCloudStatusUI(false, '狀態：請確認 Firebase 已開啟匿名登入與 Firestore 規則 (目前本機離線運作中)');
       }
     }
 
@@ -1387,13 +1423,12 @@
               isApplyingRemoteSnapshot = false;
             }
           } else {
-            // 若雲端房間尚無資料，自動把本機初始資料同步上去
             syncAllStateToCloud();
           }
         },
         (error) => {
           console.warn('Firestore 監聽失敗：', error);
-          updateCloudStatusUI(false, '狀態：雲端權限未開啟，請至 Firebase 開啟 Firestore 測試模式');
+          updateCloudStatusUI(false, '狀態：雲端權限未開啟，請至 Firebase 開啟匿名登入與 Firestore 規則');
         }
       );
     }
@@ -1450,10 +1485,9 @@
       showToast('已把本機所有記帳與旅遊回憶上傳至雲端囉 ☁️✨');
     }
 
-    // 上傳壓縮後的照片 DataURL 至 Firebase Storage 並回傳永久下載網址
     async function uploadDataUrlToFirebaseStorage(dataUrl) {
       if (!fbStorage || !isCloudConnected) {
-        return dataUrl; // 若尚未連線雲端 Storage，自動降級回傳本機壓縮圖
+        return dataUrl;
       }
       try {
         const safeRoomId = cloudRoomKey.replace(/[^a-zA-Z0-9_-]/g, '_') || 'love-sally-home';
@@ -1469,7 +1503,7 @@
     }
 
     // =========================================================================
-    // 1. 全域狀態與可愛分類貼紙定義 (支援雙層分類：主分類 -> 細分明細)
+    // 1. 全域狀態與可愛分類貼紙定義
     // =========================================================================
     const STORAGE_KEY = 'kawaii_mortgage_expense_tracker_v2';
     const CATEGORIES_STORAGE_KEY = 'kawaii_custom_categories_v1';
@@ -1540,23 +1574,21 @@
 
     let CATEGORIES = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
 
-    // 房貸試算狀態
     let mortgageState = {
-      homePriceWan: 1500,    // 房屋總價 (萬)
-      ltv: 80,               // 貸款成數 (%)
-      loanAmountWan: 1200,   // 貸款總額 (萬)
-      annualRate: 3.0,       // 年利率 (%)
-      years: 30,             // 貸款年限 (年)
-      graceYears: 0,         // 寬限期 (年)
-      method: 'equal-pi'     // 'equal-pi' 本息平均 | 'equal-p' 本金平均
+      homePriceWan: 1500,
+      ltv: 80,
+      loanAmountWan: 1200,
+      annualRate: 3.0,
+      years: 30,
+      graceYears: 0,
+      method: 'equal-pi'
     };
 
     let latestAmortizationResult = null;
     let mortgageChartInstance = null;
-    let mortgageChartMode = 'balance'; // 'balance' 剩餘本金曲線 | 'stacked' 每年本金vs利息
-    let isAmortizationExpanded = false; // 逐年表是否展開全部年份
+    let mortgageChartMode = 'balance';
+    let isAmortizationExpanded = false;
 
-    // 收支記帳狀態
     let transactions = [];
     let currentTxType = 'expense';
     let selectedCategoryName = '🏠 房貸支出';
@@ -1585,14 +1617,12 @@
     function saveCategoriesToStorage() {
       try {
         localStorage.setItem(CATEGORIES_STORAGE_KEY, JSON.stringify(CATEGORIES));
-      } catch (e) {
-        // 忽略儲存空間例外
-      }
+      } catch (e) {}
       syncAllStateToCloud();
     }
 
     // =========================================================================
-    // 2. 工具函式 (格式化、Q彈金幣愛心特效、Toast、Modal、主題切換)
+    // 2. 工具函式
     // =========================================================================
     function formatCurrency(num) {
       return Math.round(num).toLocaleString('zh-TW');
@@ -1610,7 +1640,6 @@
       return getTodayISO().slice(0, 7);
     }
 
-    // 可愛金幣與愛心飄浮動畫
     function triggerKawaiiSparkles(originEvent = null) {
       const emojis = ['🪙', '💖', '✨', '🐷', '🌸'];
       const baseX = originEvent && originEvent.clientX ? originEvent.clientX : window.innerWidth / 2;
@@ -1691,7 +1720,6 @@
       const speechEl = document.getElementById('mascot-speech-text');
       const badgeEl = document.getElementById('mascot-status-badge');
 
-      // 優先以記帳本中的真實房貸與收入計算比例；若無則以試算月付金推估
       let ratio = 0;
       if (totalIncome > 0 && mortgageExpenseInTracker > 0) {
         ratio = (mortgageExpenseInTracker / totalIncome) * 100;
@@ -1703,7 +1731,7 @@
         badgeEl.textContent = `目前試算月付金：NT$ ${formatCurrency(monthlyMortgage)}`;
       }
 
-      let mood = 'happy'; // 'happy' | 'encourage' | 'alert'
+      let mood = 'happy';
       if (totalIncome > 0) {
         if (ratio <= 38) mood = 'happy';
         else if (ratio <= 52) mood = 'encourage';
@@ -2092,17 +2120,11 @@
       const safeIncomeWan = ((refMonthly * 2.2) / 10000).toFixed(1);
       document.getElementById('kpi-suggested-income').textContent = `建議家庭月收入：${minIncomeWan} 萬 ～ ${safeIncomeWan} 萬元以上`;
 
-      // 更新記帳快捷提示金額
       const quickHint = document.getElementById('quick-mortgage-hint');
       if (quickHint) quickHint.textContent = formatCurrency(refMonthly);
 
-      // 渲染逐年還款明細表
       renderAmortizationTable(res);
-
-      // 渲染可愛圖表
       renderMortgageChart(res);
-
-      // 同步更新吉祥物狀態
       refreshMascotFromCurrentData();
     }
 
@@ -2819,13 +2841,9 @@
         document.getElementById('tracker-mortgage-status').textContent = '💦 壓力警戒！建議檢視收支結構';
       }
 
-      // 同步更新頂部小豬吉祥物表情
       updateMascotState(getCurrentReferenceMonthlyMortgage(), totalIncome, mortgageExpense);
-
-      // 更新甜甜圈圖表
       renderTrackerDonutChart(monthScopedTx);
 
-      // 渲染明細表格
       const filteredList = monthScopedTx
         .filter((t) => (typeFilter === 'all' ? true : t.type === typeFilter))
         .filter((t) => (catFilter === 'all' ? true : t.category === catFilter))
@@ -2995,7 +3013,6 @@
       }).join('');
     }
 
-    // 載入範例資料、匯出 CSV / JSON 與匯入還原
     function loadSampleTransactions() {
       const ym = document.getElementById('filter-month').value || getCurrentMonthISO();
       const samples = [
@@ -3066,7 +3083,7 @@
     }
 
     // =========================================================================
-    // 6.5 功能三：與老大旅遊紀錄＆生活點滴完整邏輯 (支援 Firebase Storage 雲端相簿)
+    // 6.5 功能三：與老大旅遊紀錄＆生活點滴完整邏輯
     // =========================================================================
     const TRAVEL_STORAGE_KEY = 'kawaii_couple_travel_scrapbook_v1';
 
@@ -3155,9 +3172,7 @@
     function saveTravelPostsToStorage() {
       try {
         localStorage.setItem(TRAVEL_STORAGE_KEY, JSON.stringify(travelPosts));
-      } catch (e) {
-        // 若超過本機 5MB 上限，雲端 Firestore + Storage 仍會完整保存
-      }
+      } catch (e) {}
       syncAllStateToCloud();
     }
 
@@ -3211,7 +3226,6 @@
       renderTravelFormPills();
     }
 
-    // 自動壓縮圖片 (最大寬度 1280px, JPEG 0.82，兼顧高畫質與快速上傳)
     function compressImageFile(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -3599,9 +3613,46 @@
     }
 
     // =========================================================================
-    // 7. 頁面初始化 (含啟動 Firebase 雲端即時同步)
+    // 7. 頁面初始化 (含回家通關密碼驗證與啟動 Firebase 雲端即時同步)
     // =========================================================================
+    const HOME_PASSCODE = '0306';
+    const PASSCODE_SESSION_KEY = 'kawaii_home_unlocked_v1';
+
+    function initHomePasscodeGate() {
+      const overlay = document.getElementById('home-passcode-overlay');
+      const input = document.getElementById('home-passcode-input');
+      if (!overlay) return;
+
+      if (sessionStorage.getItem(PASSCODE_SESSION_KEY) === 'true') {
+        overlay.classList.add('hidden');
+      } else {
+        overlay.classList.remove('hidden');
+        setTimeout(() => input && input.focus(), 100);
+      }
+    }
+
+    function verifyHomePasscode(event) {
+      event.preventDefault();
+      const input = document.getElementById('home-passcode-input');
+      const errorEl = document.getElementById('home-passcode-error');
+      const overlay = document.getElementById('home-passcode-overlay');
+      const val = (input.value || '').trim();
+
+      if (val === HOME_PASSCODE) {
+        sessionStorage.setItem(PASSCODE_SESSION_KEY, 'true');
+        errorEl.classList.add('hidden');
+        overlay.classList.add('hidden');
+        triggerKawaiiSparkles();
+        showToast('歡迎回家！通關密碼正確 🏡💕');
+      } else {
+        errorEl.classList.remove('hidden');
+        input.value = '';
+        input.focus();
+      }
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
+      initHomePasscodeGate();
       loadCategoriesFromStorage();
       bindMortgageInputs();
       syncMortgageInputsUI();
@@ -3622,7 +3673,6 @@
       renderTrackerUI();
       renderTravelScrapbook();
 
-      // 啟動 Firebase 雲端雙人即時同步與相簿連線
       initFirebaseCloudSync();
     });
   </script>
