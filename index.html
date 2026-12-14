@@ -12,11 +12,10 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- 載入 Chart.js 視覺化圖表庫 -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <!-- 載入 Firebase SDK (Compat 版支援單一 HTML 直接連線 Auth + Firestore + Storage) -->
+  <!-- 載入 Firebase SDK (Compat 版支援單一 HTML 直接連線 Auth + Firestore) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -872,18 +871,18 @@
                 class="kawaii-input w-full px-3.5 py-2.5 rounded-2xl border-2 border-strawberry bg-cream-soft/50 text-sm font-medium text-cocoa leading-relaxed focus:outline-none focus:ring-2 focus:ring-strawberry-dark"></textarea>
             </div>
 
-            <!-- 上傳多張合照/風景照 (自動上傳 Firebase Storage 雲端相簿) -->
+            <!-- 上傳多張合照/風景照 (自動壓縮並直接存入 Firestore 資料庫，無需 Storage) -->
             <div class="kawaii-subcard p-3.5 space-y-2.5">
               <div class="flex items-center justify-between">
                 <label class="text-xs font-black text-cocoa flex items-center gap-1">
-                  <span>🖼️</span><span>放上甜蜜照片 (最多 6 張)</span>
+                  <span>🖼️</span><span>放上甜蜜照片 (最多 4 張)</span>
                 </label>
                 <label class="jelly-btn cursor-pointer px-3 py-1 rounded-xl bg-lavender-light hover:bg-lavender border border-lavender-dark/40 text-xs font-bold text-cocoa">
                   <span>📷 挑選照片</span>
                   <input type="file" id="travel-photo-input" accept="image/*" multiple class="hidden" onchange="handleTravelPhotoUpload(event)" />
                 </label>
               </div>
-              <p id="travel-storage-hint" class="text-[11px] text-cocoa-light">☁️ 已啟用雲端相簿空間，照片會自動壓縮並永久保存在雲端喔 ✨</p>
+              <p id="travel-storage-hint" class="text-[11px] text-cocoa-light">☁️ 照片會自動瘦身壓縮並直接存入 Firestore 雲端資料庫，無需額外設定 Storage ✨</p>
 
               <!-- 照片預覽網格 -->
               <div id="travel-photo-preview-grid" class="grid grid-cols-3 gap-2">
@@ -1323,13 +1322,13 @@
   <footer class="bg-white/90 border-t-2 border-dashed border-strawberry py-4 mt-10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs font-medium text-cocoa-light gap-2">
       <span>🏡 窩窩存錢手帳 — 試算數字僅供溫馨規劃參考，實際核貸條件以各銀行公告為準喔！</span>
-      <span>☁️ 已串接 Firebase 雲端資料庫＆相簿空間</span>
+      <span>☁️ 已串接 Firebase Firestore 雲端雙人即時資料庫</span>
     </div>
   </footer>
 
   <script>
     // =========================================================================
-    // 0. Firebase 雲端設定與雙人即時同步引擎 (love-sally)
+    // 0. Firebase 雲端設定與雙人即時同步引擎 (love-sally・純 Firestore 版)
     // =========================================================================
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyBLloogWt-njaR2CYFVMnS2RAm2l0dOEPE",
@@ -1343,9 +1342,9 @@
     const CLOUD_ROOM_STORAGE_KEY = 'kawaii_cloud_room_key_v1';
     let cloudRoomKey = localStorage.getItem(CLOUD_ROOM_STORAGE_KEY) || 'love-sally-home';
     let fbDb = null;
-    let fbStorage = null;
     let isCloudConnected = false;
-    let unsubscribeCloudDoc = null;
+    let unsubscribeMainDoc = null;
+    let unsubscribeTravelCol = null;
     let isApplyingRemoteSnapshot = false;
 
     function updateCloudStatusUI(connected, statusText) {
@@ -1358,7 +1357,7 @@
       const modalText = document.getElementById('modal-cloud-status-text');
 
       if (dotDesktop) dotDesktop.className = `w-2.5 h-2.5 rounded-full ${dotClass}`;
-      if (dotMobile) dotMobile.className = `w-2 h-2 rounded-full ${dotClass}`;
+      if (dotMobile) dotMobile.className = `w-2.5 h-2.5 rounded-full ${dotClass}`;
       if (labelDesktop) labelDesktop.textContent = connected ? `☁️ 已同步 (${cloudRoomKey})` : '☁️ 離線備援模式';
       if (modalDot) modalDot.className = `w-2.5 h-2.5 rounded-full ${dotClass}`;
       if (modalText) modalText.textContent = statusText;
@@ -1375,27 +1374,35 @@
         }
         await firebase.auth().signInAnonymously();
         fbDb = firebase.firestore();
-        fbStorage = firebase.storage();
         subscribeToCloudRoom(cloudRoomKey);
       } catch (err) {
         console.warn('Firebase 初始化或權限提示：', err);
-        updateCloudStatusUI(false, '狀態：請確認 Firebase 已開啟匿名登入與 Firestore 規則 (目前本機離線運作中)');
+        updateCloudStatusUI(false, `狀態：連線失敗 (${err.code || err.message})，請確認已開啟匿名登入與授權網域`);
       }
+    }
+
+    function getRoomDocRef(roomKey) {
+      const safeRoomId = roomKey.replace(/[^a-zA-Z0-9_-]/g, '_') || 'love-sally-home';
+      return fbDb.collection('kawaii_planners').doc(safeRoomId);
     }
 
     function subscribeToCloudRoom(roomKey) {
       if (!fbDb) return;
-      if (unsubscribeCloudDoc) {
-        unsubscribeCloudDoc();
-        unsubscribeCloudDoc = null;
+      if (unsubscribeMainDoc) {
+        unsubscribeMainDoc();
+        unsubscribeMainDoc = null;
+      }
+      if (unsubscribeTravelCol) {
+        unsubscribeTravelCol();
+        unsubscribeTravelCol = null;
       }
 
       const safeRoomId = roomKey.replace(/[^a-zA-Z0-9_-]/g, '_') || 'love-sally-home';
-      const docRef = fbDb.collection('kawaii_planners').doc(safeRoomId);
+      const docRef = getRoomDocRef(roomKey);
 
-      unsubscribeCloudDoc = docRef.onSnapshot(
+      unsubscribeMainDoc = docRef.onSnapshot(
         (snapshot) => {
-          updateCloudStatusUI(true, `狀態：已連線至雲端房間「${safeRoomId}」✨`);
+          updateCloudStatusUI(true, `狀態：已連線至 Firestore 房間「${safeRoomId}」✨`);
           if (snapshot.exists) {
             const data = snapshot.data();
             isApplyingRemoteSnapshot = true;
@@ -1405,13 +1412,6 @@
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
                 updateNavBadge();
                 renderTrackerUI();
-              }
-              if (Array.isArray(data.travelPosts)) {
-                travelPosts = data.travelPosts;
-                localStorage.setItem(TRAVEL_STORAGE_KEY, JSON.stringify(travelPosts));
-                updateTravelNavBadge();
-                populateTravelYearDropdown();
-                renderTravelScrapbook();
               }
               if (data.categories && Array.isArray(data.categories.expense) && Array.isArray(data.categories.income)) {
                 CATEGORIES = data.categories;
@@ -1428,18 +1428,66 @@
         },
         (error) => {
           console.warn('Firestore 監聽失敗：', error);
-          updateCloudStatusUI(false, '狀態：雲端權限未開啟，請至 Firebase 開啟匿名登入與 Firestore 規則');
+          updateCloudStatusUI(false, `狀態：Firestore 權限拒絕 (${error.code})，請確認規則已發布`);
         }
       );
+
+      unsubscribeTravelCol = docRef.collection('travel_posts').onSnapshot(
+        (querySnap) => {
+          if (querySnap.empty) {
+            if (travelPosts.length > 0 && !isApplyingRemoteSnapshot) {
+              travelPosts.forEach((p) => saveSingleTravelPostToFirestore(p));
+            }
+            return;
+          }
+          isApplyingRemoteSnapshot = true;
+          try {
+            const remotePosts = [];
+            querySnap.forEach((doc) => {
+              remotePosts.push({ id: doc.id, ...doc.data() });
+            });
+            travelPosts = remotePosts.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+            try {
+              localStorage.setItem(TRAVEL_STORAGE_KEY, JSON.stringify(travelPosts));
+            } catch (e) {}
+            updateTravelNavBadge();
+            populateTravelYearDropdown();
+            renderTravelScrapbook();
+          } finally {
+            isApplyingRemoteSnapshot = false;
+          }
+        },
+        (error) => {
+          console.warn('旅遊日記子集合監聽失敗：', error);
+        }
+      );
+    }
+
+    async function saveSingleTravelPostToFirestore(post) {
+      if (!fbDb || !isCloudConnected || isApplyingRemoteSnapshot) return;
+      try {
+        await getRoomDocRef(cloudRoomKey).collection('travel_posts').doc(post.id).set(post);
+      } catch (err) {
+        console.warn('儲存單篇旅遊日記至 Firestore 失敗：', err);
+        showToast('照片檔案過大無法寫入雲端，請減少照片張數再試喔！', 'error');
+      }
+    }
+
+    async function deleteSingleTravelPostFromFirestore(postId) {
+      if (!fbDb || !isCloudConnected) return;
+      try {
+        await getRoomDocRef(cloudRoomKey).collection('travel_posts').doc(postId).delete();
+      } catch (err) {
+        console.warn('刪除雲端旅遊日記失敗：', err);
+      }
     }
 
     async function syncAllStateToCloud() {
       if (!fbDb || !isCloudConnected || isApplyingRemoteSnapshot) return;
       try {
-        const safeRoomId = cloudRoomKey.replace(/[^a-zA-Z0-9_-]/g, '_') || 'love-sally-home';
-        await fbDb.collection('kawaii_planners').doc(safeRoomId).set({
+        const docRef = getRoomDocRef(cloudRoomKey);
+        await docRef.set({
           transactions,
-          travelPosts,
           categories: CATEGORIES,
           updatedAt: new Date().toISOString()
         }, { merge: true });
@@ -1481,25 +1529,11 @@
       }
       isCloudConnected = true;
       await syncAllStateToCloud();
+      for (const post of travelPosts) {
+        await saveSingleTravelPostToFirestore(post);
+      }
       triggerKawaiiSparkles();
-      showToast('已把本機所有記帳與旅遊回憶上傳至雲端囉 ☁️✨');
-    }
-
-    async function uploadDataUrlToFirebaseStorage(dataUrl) {
-      if (!fbStorage || !isCloudConnected) {
-        return dataUrl;
-      }
-      try {
-        const safeRoomId = cloudRoomKey.replace(/[^a-zA-Z0-9_-]/g, '_') || 'love-sally-home';
-        const fileName = `travel_photos/${safeRoomId}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.jpg`;
-        const storageRef = fbStorage.ref().child(fileName);
-        await storageRef.putString(dataUrl, 'data_url');
-        const downloadUrl = await storageRef.getDownloadURL();
-        return downloadUrl;
-      } catch (err) {
-        console.warn('Firebase Storage 上傳失敗，改以壓縮格式保存：', err);
-        return dataUrl;
-      }
+      showToast('已把所有記帳與旅遊照片上傳至 Firestore 資料庫囉 ☁️✨');
     }
 
     // =========================================================================
@@ -3173,7 +3207,6 @@
       try {
         localStorage.setItem(TRAVEL_STORAGE_KEY, JSON.stringify(travelPosts));
       } catch (e) {}
-      syncAllStateToCloud();
     }
 
     function updateTravelNavBadge() {
@@ -3232,7 +3265,8 @@
         reader.onload = (e) => {
           const img = new Image();
           img.onload = () => {
-            const maxDim = 1280;
+            // 壓縮至最大邊 800px、品質 0.68（每張約 90~140KB，可直接存入 Firestore 而不超過 1MB 限制）
+            const maxDim = 800;
             let w = img.width;
             let h = img.height;
             if (w > maxDim || h > maxDim) {
@@ -3249,7 +3283,7 @@
             canvas.height = h;
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL('image/jpeg', 0.82));
+            resolve(canvas.toDataURL('image/jpeg', 0.68));
           };
           img.onerror = reject;
           img.src = e.target.result;
@@ -3263,21 +3297,18 @@
       const files = Array.from(event.target.files || []);
       if (files.length === 0) return;
 
-      const remainSlots = 6 - currentTravelDraftPhotos.length;
+      const remainSlots = 4 - currentTravelDraftPhotos.length;
       if (remainSlots <= 0) {
-        showToast('每篇日記最多放 6 張甜蜜照片喔！', 'error');
+        showToast('每篇日記最多放 4 張甜蜜照片喔！', 'error');
         event.target.value = '';
         return;
       }
 
       const toProcess = files.slice(0, remainSlots);
-      showToast(`正在上傳 ${toProcess.length} 張甜蜜照片至雲端相簿 ☁️...`);
-
       for (const file of toProcess) {
         try {
           const compressedDataUrl = await compressImageFile(file);
-          const finalUrl = await uploadDataUrlToFirebaseStorage(compressedDataUrl);
-          currentTravelDraftPhotos.push(finalUrl);
+          currentTravelDraftPhotos.push(compressedDataUrl);
         } catch (err) {
           showToast(`無法讀取照片「${file.name}」`, 'error');
         }
@@ -3285,7 +3316,7 @@
 
       renderTravelPhotoPreviews();
       event.target.value = '';
-      showToast(`已完成 ${toProcess.length} 張甜蜜照片上傳 📸`);
+      showToast(`已加入 ${toProcess.length} 張甜蜜照片 📸`);
     }
 
     function removeDraftPhoto(index) {
@@ -3329,7 +3360,7 @@
       if (editId) {
         const idx = travelPosts.findIndex((p) => p.id === editId);
         if (idx !== -1) {
-          travelPosts[idx] = {
+          const updatedPost = {
             ...travelPosts[idx],
             tag,
             title,
@@ -3339,6 +3370,8 @@
             content,
             photos: [...currentTravelDraftPhotos]
           };
+          travelPosts[idx] = updatedPost;
+          saveSingleTravelPostToFirestore(updatedPost);
           showToast('已更新與老大的這篇回憶 ✨');
         }
         cancelEditTravel();
@@ -3354,8 +3387,9 @@
           photos: [...currentTravelDraftPhotos]
         };
         travelPosts.unshift(newPost);
+        saveSingleTravelPostToFirestore(newPost);
         triggerKawaiiSparkles();
-        showToast('已把與老大的甜蜜回憶同步收藏進雲端手帳囉 💕');
+        showToast('已把與老大的甜蜜回憶存入 Firestore 雲端資料庫 💕');
         document.getElementById('travel-title').value = '';
         document.getElementById('travel-location').value = '';
         document.getElementById('travel-content').value = '';
@@ -3410,6 +3444,7 @@
     function deleteTravelPost(id) {
       openCustomModal('刪除這篇回憶日記', '確定要把這篇與老大的旅遊/生活日記從手帳移除嗎？', () => {
         travelPosts = travelPosts.filter((p) => p.id !== id);
+        deleteSingleTravelPostFromFirestore(id);
         saveTravelPostsToStorage();
         updateTravelNavBadge();
         populateTravelYearDropdown();
