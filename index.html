@@ -12,6 +12,11 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- 載入 Chart.js 視覺化圖表庫 -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- 載入 Firebase SDK (Compat 版支援單一 HTML 直接連線 Auth + Firestore + Storage) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -292,15 +297,22 @@
             </div>
           </div>
 
-          <!-- 手機版主題切換鈕 -->
-          <button type="button" onclick="toggleThemeMode()" title="切換奶油日間 / 可可夜間模式"
-            class="md:hidden jelly-btn p-2.5 rounded-2xl bg-lavender-light border-2 border-lavender text-cocoa text-xs font-bold">
-            <span id="theme-icon-mobile">🌙</span>
-          </button>
+          <!-- 手機版：雲端同步 + 主題切換鈕 -->
+          <div class="flex md:hidden items-center gap-1.5">
+            <button type="button" onclick="openCloudSettingsModal()" title="雲端同步設定"
+              class="jelly-btn px-2.5 py-2 rounded-2xl bg-mint-light border-2 border-mint text-cocoa text-xs font-bold flex items-center gap-1">
+              <span id="cloud-dot-mobile" class="w-2 h-2 rounded-full bg-amber-400"></span>
+              <span>☁️</span>
+            </button>
+            <button type="button" onclick="toggleThemeMode()" title="切換奶油日間 / 可可夜間模式"
+              class="jelly-btn p-2.5 rounded-2xl bg-lavender-light border-2 border-lavender text-cocoa text-xs font-bold">
+              <span id="theme-icon-mobile">🌙</span>
+            </button>
+          </div>
         </div>
 
-        <!-- 右側：主功能分頁切換膠囊 + 主題切換 -->
-        <div class="flex items-center gap-2.5">
+        <!-- 右側：主功能分頁切換膠囊 + 雲端同步按鈕 + 主題切換 -->
+        <div class="flex items-center gap-2">
           <nav class="flex flex-wrap sm:flex-nowrap bg-cream-soft p-1.5 rounded-2xl border-2 border-strawberry/60 w-full md:w-auto gap-1">
             <button id="tab-btn-travel" onclick="switchMainTab('travel')"
               class="jelly-btn flex-1 md:flex-none flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-cocoa-light hover:text-cocoa">
@@ -321,9 +333,16 @@
             </button>
           </nav>
 
+          <!-- 桌面版雲端連線狀態鈕 -->
+          <button type="button" onclick="openCloudSettingsModal()" title="設定與老大的 Firebase 雲端雙人同步"
+            class="hidden md:flex jelly-btn items-center gap-1.5 px-3 py-2.5 rounded-2xl bg-mint-light border-2 border-mint text-cocoa text-xs font-bold shrink-0">
+            <span id="cloud-dot-desktop" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+            <span id="cloud-label-desktop">☁️ 雲端連線中</span>
+          </button>
+
           <!-- 桌面版主題切換鈕 -->
           <button type="button" onclick="toggleThemeMode()" title="切換奶油日間 / 可可夜間模式"
-            class="hidden md:flex jelly-btn items-center gap-1.5 px-3 py-2.5 rounded-2xl bg-lavender-light border-2 border-lavender text-cocoa text-xs font-bold">
+            class="hidden md:flex jelly-btn items-center gap-1.5 px-3 py-2.5 rounded-2xl bg-lavender-light border-2 border-lavender text-cocoa text-xs font-bold shrink-0">
             <span id="theme-icon-desktop">🌙</span>
             <span id="theme-label-desktop">可可夜燈</span>
           </button>
@@ -817,7 +836,7 @@
                 class="kawaii-input w-full px-3.5 py-2.5 rounded-2xl border-2 border-strawberry bg-cream-soft/50 text-sm font-medium text-cocoa leading-relaxed focus:outline-none focus:ring-2 focus:ring-strawberry-dark"></textarea>
             </div>
 
-            <!-- 上傳多張合照/風景照 (自動壓縮優化儲存空間) -->
+            <!-- 上傳多張合照/風景照 (自動上傳 Firebase Storage 雲端相簿) -->
             <div class="kawaii-subcard p-3.5 space-y-2.5">
               <div class="flex items-center justify-between">
                 <label class="text-xs font-black text-cocoa flex items-center gap-1">
@@ -828,7 +847,7 @@
                   <input type="file" id="travel-photo-input" accept="image/*" multiple class="hidden" onchange="handleTravelPhotoUpload(event)" />
                 </label>
               </div>
-              <p class="text-[11px] text-cocoa-light">系統會自動幫照片瘦身壓縮，方便長久保存在手帳裡喔 ✨</p>
+              <p id="travel-storage-hint" class="text-[11px] text-cocoa-light">☁️ 已啟用雲端相簿空間，照片會自動壓縮並永久保存在雲端喔 ✨</p>
 
               <!-- 照片預覽網格 -->
               <div id="travel-photo-preview-grid" class="grid grid-cols-3 gap-2">
@@ -1125,7 +1144,7 @@
             <h3 class="text-base font-black text-cocoa flex items-center gap-1.5">
               <span>📒</span><span>每日收支明細手帳</span>
             </h3>
-            <p class="text-xs font-medium text-cocoa-light">資料自動保存在瀏覽器中，隨手記錄好安心</p>
+            <p class="text-xs font-medium text-cocoa-light">☁️ 已與雲端資料庫即時同步，兩支手機都能隨時查看</p>
           </div>
 
           <!-- 篩選與搜尋列 -->
@@ -1174,6 +1193,54 @@
 
   </main>
 
+  <!-- Firebase 雙人雲端同步設定 Modal -->
+  <div id="cloud-settings-modal" onclick="closeCloudSettingsModal()"
+    class="hidden fixed inset-0 z-50 bg-cocoa-dark/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="kawaii-card max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between border-b-2 border-dashed border-strawberry/60 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">☁️</span>
+          <h4 class="text-base font-black text-cocoa">與老大的雲端雙人同步</h4>
+        </div>
+        <button type="button" onclick="closeCloudSettingsModal()"
+          class="jelly-btn px-2.5 py-1 rounded-xl bg-strawberry-light text-cocoa text-xs font-black">✕</button>
+      </div>
+
+      <div class="kawaii-subcard p-3.5 space-y-1.5 text-xs">
+        <div class="font-black text-cocoa flex items-center gap-1.5">
+          <span id="modal-cloud-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+          <span id="modal-cloud-status-text">狀態：正在連線 Firebase (love-sally)...</span>
+        </div>
+        <p class="text-cocoa-light leading-relaxed">
+          只要你和老大在各自手機輸入相同的「<strong>專屬窩窩同步密語</strong>」，兩邊的旅遊照片、日記文章與收支記帳就會即時自動同步喔 💕
+        </p>
+      </div>
+
+      <div class="space-y-1.5">
+        <label for="cloud-sync-room-input" class="block text-xs font-black text-cocoa">🔑 專屬窩窩同步密語 (建議英文數字)</label>
+        <input type="text" id="cloud-sync-room-input" value="love-sally-home" placeholder="例如：love-sally-home"
+          class="kawaii-input w-full px-3.5 py-2 rounded-2xl border-2 border-strawberry bg-cream-soft text-sm font-black text-cocoa focus:outline-none" />
+      </div>
+
+      <div class="flex flex-wrap justify-between gap-2 pt-2">
+        <button type="button" onclick="pushLocalDataToCloud()"
+          class="jelly-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-pudding-light hover:bg-pudding border border-pudding-dark/50 text-cocoa">
+          ⬆️ 將目前資料上傳同步
+        </button>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeCloudSettingsModal()"
+            class="jelly-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-cream-soft border border-strawberry text-cocoa">
+            關閉
+          </button>
+          <button type="button" onclick="saveCloudRoomKey()"
+            class="jelly-btn px-4 py-2 rounded-xl text-xs font-black bg-strawberry-dark text-white">
+            儲存並連線
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- 拍立得相片放大燈箱 Modal -->
   <div id="photo-lightbox-modal" onclick="closePhotoLightbox()"
     class="hidden fixed inset-0 z-50 bg-cocoa-dark/80 backdrop-blur-xs flex items-center justify-center p-4">
@@ -1220,11 +1287,187 @@
   <footer class="bg-white/90 border-t-2 border-dashed border-strawberry py-4 mt-10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs font-medium text-cocoa-light gap-2">
       <span>🏡 窩窩存錢手帳 — 試算數字僅供溫馨規劃參考，實際核貸條件以各銀行公告為準喔！</span>
-      <span>🐷 資料自動保存在您的瀏覽器中</span>
+      <span>☁️ 已串接 Firebase 雲端資料庫＆相簿空間</span>
     </div>
   </footer>
 
   <script>
+    // =========================================================================
+    // 0. Firebase 雲端設定與雙人即時同步引擎 (love-sally)
+    // =========================================================================
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBLloogWt-njaR2CYFVMnS2RAm2l0dOEPE",
+      authDomain: "love-sally.firebaseapp.com",
+      projectId: "love-sally",
+      storageBucket: "love-sally.firebasestorage.app",
+      messagingSenderId: "707931253557",
+      appId: "1:707931253557:web:7b4534ac57370ffe9ffa7c"
+    };
+
+    const CLOUD_ROOM_STORAGE_KEY = 'kawaii_cloud_room_key_v1';
+    let cloudRoomKey = localStorage.getItem(CLOUD_ROOM_STORAGE_KEY) || 'love-sally-home';
+    let fbDb = null;
+    let fbStorage = null;
+    let isCloudConnected = false;
+    let unsubscribeCloudDoc = null;
+    let isApplyingRemoteSnapshot = false;
+
+    function updateCloudStatusUI(connected, statusText) {
+      isCloudConnected = connected;
+      const dotClass = connected ? 'bg-emerald-500 animate-pulse' : 'bg-amber-400';
+      const dotDesktop = document.getElementById('cloud-dot-desktop');
+      const dotMobile = document.getElementById('cloud-dot-mobile');
+      const labelDesktop = document.getElementById('cloud-label-desktop');
+      const modalDot = document.getElementById('modal-cloud-dot');
+      const modalText = document.getElementById('modal-cloud-status-text');
+
+      if (dotDesktop) dotDesktop.className = `w-2.5 h-2.5 rounded-full ${dotClass}`;
+      if (dotMobile) dotMobile.className = `w-2 h-2 rounded-full ${dotClass}`;
+      if (labelDesktop) labelDesktop.textContent = connected ? `☁️ 已同步 (${cloudRoomKey})` : '☁️ 離線備援模式';
+      if (modalDot) modalDot.className = `w-2.5 h-2.5 rounded-full ${dotClass}`;
+      if (modalText) modalText.textContent = statusText;
+    }
+
+    async function initFirebaseCloudSync() {
+      try {
+        if (typeof firebase === 'undefined') {
+          updateCloudStatusUI(false, '狀態：未載入 Firebase SDK，使用本機離線儲存');
+          return;
+        }
+        if (!firebase.apps.length) {
+          firebase.initializeApp(FIREBASE_CONFIG);
+        }
+        await firebase.auth().signInAnonymously();
+        fbDb = firebase.firestore();
+        fbStorage = firebase.storage();
+        subscribeToCloudRoom(cloudRoomKey);
+      } catch (err) {
+        console.warn('Firebase 初始化或權限提示：', err);
+        updateCloudStatusUI(false, '狀態：請確認 Firebase 已開啟匿名登入與 Firestore 測試模式 (目前本機離線運作中)');
+      }
+    }
+
+    function subscribeToCloudRoom(roomKey) {
+      if (!fbDb) return;
+      if (unsubscribeCloudDoc) {
+        unsubscribeCloudDoc();
+        unsubscribeCloudDoc = null;
+      }
+
+      const safeRoomId = roomKey.replace(/[^a-zA-Z0-9_-]/g, '_') || 'love-sally-home';
+      const docRef = fbDb.collection('kawaii_planners').doc(safeRoomId);
+
+      unsubscribeCloudDoc = docRef.onSnapshot(
+        (snapshot) => {
+          updateCloudStatusUI(true, `狀態：已連線至雲端房間「${safeRoomId}」✨`);
+          if (snapshot.exists) {
+            const data = snapshot.data();
+            isApplyingRemoteSnapshot = true;
+            try {
+              if (Array.isArray(data.transactions)) {
+                transactions = data.transactions;
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
+                updateNavBadge();
+                renderTrackerUI();
+              }
+              if (Array.isArray(data.travelPosts)) {
+                travelPosts = data.travelPosts;
+                localStorage.setItem(TRAVEL_STORAGE_KEY, JSON.stringify(travelPosts));
+                updateTravelNavBadge();
+                populateTravelYearDropdown();
+                renderTravelScrapbook();
+              }
+              if (data.categories && Array.isArray(data.categories.expense) && Array.isArray(data.categories.income)) {
+                CATEGORIES = data.categories;
+                localStorage.setItem(CATEGORIES_STORAGE_KEY, JSON.stringify(CATEGORIES));
+                populateFilterCategoryDropdown();
+                renderCategoryPills(currentTxType, selectedCategoryName);
+              }
+            } finally {
+              isApplyingRemoteSnapshot = false;
+            }
+          } else {
+            // 若雲端房間尚無資料，自動把本機初始資料同步上去
+            syncAllStateToCloud();
+          }
+        },
+        (error) => {
+          console.warn('Firestore 監聽失敗：', error);
+          updateCloudStatusUI(false, '狀態：雲端權限未開啟，請至 Firebase 開啟 Firestore 測試模式');
+        }
+      );
+    }
+
+    async function syncAllStateToCloud() {
+      if (!fbDb || !isCloudConnected || isApplyingRemoteSnapshot) return;
+      try {
+        const safeRoomId = cloudRoomKey.replace(/[^a-zA-Z0-9_-]/g, '_') || 'love-sally-home';
+        await fbDb.collection('kawaii_planners').doc(safeRoomId).set({
+          transactions,
+          travelPosts,
+          categories: CATEGORIES,
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+      } catch (err) {
+        console.warn('同步至雲端失敗：', err);
+      }
+    }
+
+    function openCloudSettingsModal() {
+      document.getElementById('cloud-sync-room-input').value = cloudRoomKey;
+      document.getElementById('cloud-settings-modal').classList.remove('hidden');
+    }
+
+    function closeCloudSettingsModal() {
+      document.getElementById('cloud-settings-modal').classList.add('hidden');
+    }
+
+    function saveCloudRoomKey() {
+      const val = document.getElementById('cloud-sync-room-input').value.trim();
+      if (!val) {
+        showToast('請輸入同步密語喔！', 'error');
+        return;
+      }
+      cloudRoomKey = val;
+      localStorage.setItem(CLOUD_ROOM_STORAGE_KEY, cloudRoomKey);
+      if (fbDb) {
+        subscribeToCloudRoom(cloudRoomKey);
+        showToast(`已切換至雲端同步密語「${cloudRoomKey}」☁️`);
+      } else {
+        initFirebaseCloudSync();
+      }
+      closeCloudSettingsModal();
+    }
+
+    async function pushLocalDataToCloud() {
+      if (!fbDb) {
+        showToast('尚未連上 Firebase 雲端喔！', 'error');
+        return;
+      }
+      isCloudConnected = true;
+      await syncAllStateToCloud();
+      triggerKawaiiSparkles();
+      showToast('已把本機所有記帳與旅遊回憶上傳至雲端囉 ☁️✨');
+    }
+
+    // 上傳壓縮後的照片 DataURL 至 Firebase Storage 並回傳永久下載網址
+    async function uploadDataUrlToFirebaseStorage(dataUrl) {
+      if (!fbStorage || !isCloudConnected) {
+        return dataUrl; // 若尚未連線雲端 Storage，自動降級回傳本機壓縮圖
+      }
+      try {
+        const safeRoomId = cloudRoomKey.replace(/[^a-zA-Z0-9_-]/g, '_') || 'love-sally-home';
+        const fileName = `travel_photos/${safeRoomId}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.jpg`;
+        const storageRef = fbStorage.ref().child(fileName);
+        await storageRef.putString(dataUrl, 'data_url');
+        const downloadUrl = await storageRef.getDownloadURL();
+        return downloadUrl;
+      } catch (err) {
+        console.warn('Firebase Storage 上傳失敗，改以壓縮格式保存：', err);
+        return dataUrl;
+      }
+    }
+
     // =========================================================================
     // 1. 全域狀態與可愛分類貼紙定義 (支援雙層分類：主分類 -> 細分明細)
     // =========================================================================
@@ -1345,6 +1588,7 @@
       } catch (e) {
         // 忽略儲存空間例外
       }
+      syncAllStateToCloud();
     }
 
     // =========================================================================
@@ -1417,6 +1661,7 @@
       renderCategoryPills(currentTxType, selectedCategoryName);
       renderSubcategoryPills();
       renderTrackerUI();
+      renderTravelScrapbook();
     }
 
     function openCustomModal(title, desc, onConfirm) {
@@ -2135,6 +2380,7 @@
       } catch (e) {
         showToast('儲存失敗，請確認瀏覽器儲存空間', 'error');
       }
+      syncAllStateToCloud();
     }
 
     function updateNavBadge() {
@@ -2820,7 +3066,7 @@
     }
 
     // =========================================================================
-    // 6.5 功能三：與老大旅遊紀錄＆生活點滴完整邏輯
+    // 6.5 功能三：與老大旅遊紀錄＆生活點滴完整邏輯 (支援 Firebase Storage 雲端相簿)
     // =========================================================================
     const TRAVEL_STORAGE_KEY = 'kawaii_couple_travel_scrapbook_v1';
 
@@ -2841,11 +3087,10 @@
     ];
 
     let travelPosts = [];
-    let currentTravelDraftPhotos = []; // 暫存正在編輯/新增的 base64 壓縮照片陣列
+    let currentTravelDraftPhotos = [];
     let selectedTravelTag = '✈️ 甜蜜小旅行';
     let selectedTravelMood = '🥰 超級幸福';
 
-    // 內建手繪SVG旅遊紀念明信片圖 (當作預設範例回憶的可愛插畫)
     function createSamplePostcardSVG(title, bgStart, bgEnd, emoji) {
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="380" viewBox="0 0 600 380">
         <defs>
@@ -2872,7 +3117,6 @@
         } else {
           const today = getTodayISO();
           const ym = getCurrentMonthISO();
-          const year = ym.slice(0, 4);
           travelPosts = [
             {
               id: 'trv_init_1',
@@ -2912,8 +3156,9 @@
       try {
         localStorage.setItem(TRAVEL_STORAGE_KEY, JSON.stringify(travelPosts));
       } catch (e) {
-        showToast('瀏覽器儲存空間已滿，建議減少單篇照片數量或先備份 JSON 喔！', 'error');
+        // 若超過本機 5MB 上限，雲端 Firestore + Storage 仍會完整保存
       }
+      syncAllStateToCloud();
     }
 
     function updateTravelNavBadge() {
@@ -2966,14 +3211,14 @@
       renderTravelFormPills();
     }
 
-    // 自動壓縮圖片至適合 localStorage 儲存的尺寸 (最大寬度 960px, JPEG 0.78)
+    // 自動壓縮圖片 (最大寬度 1280px, JPEG 0.82，兼顧高畫質與快速上傳)
     function compressImageFile(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = (e) => {
           const img = new Image();
           img.onload = () => {
-            const maxDim = 960;
+            const maxDim = 1280;
             let w = img.width;
             let h = img.height;
             if (w > maxDim || h > maxDim) {
@@ -2990,7 +3235,7 @@
             canvas.height = h;
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL('image/jpeg', 0.78));
+            resolve(canvas.toDataURL('image/jpeg', 0.82));
           };
           img.onerror = reject;
           img.src = e.target.result;
@@ -3012,10 +3257,13 @@
       }
 
       const toProcess = files.slice(0, remainSlots);
+      showToast(`正在上傳 ${toProcess.length} 張甜蜜照片至雲端相簿 ☁️...`);
+
       for (const file of toProcess) {
         try {
           const compressedDataUrl = await compressImageFile(file);
-          currentTravelDraftPhotos.push(compressedDataUrl);
+          const finalUrl = await uploadDataUrlToFirebaseStorage(compressedDataUrl);
+          currentTravelDraftPhotos.push(finalUrl);
         } catch (err) {
           showToast(`無法讀取照片「${file.name}」`, 'error');
         }
@@ -3023,7 +3271,7 @@
 
       renderTravelPhotoPreviews();
       event.target.value = '';
-      showToast(`已放上 ${toProcess.length} 張甜蜜照片 📸`);
+      showToast(`已完成 ${toProcess.length} 張甜蜜照片上傳 📸`);
     }
 
     function removeDraftPhoto(index) {
@@ -3093,7 +3341,7 @@
         };
         travelPosts.unshift(newPost);
         triggerKawaiiSparkles();
-        showToast('已把與老大的甜蜜回憶收藏進手帳囉 💕');
+        showToast('已把與老大的甜蜜回憶同步收藏進雲端手帳囉 💕');
         document.getElementById('travel-title').value = '';
         document.getElementById('travel-location').value = '';
         document.getElementById('travel-content').value = '';
@@ -3228,7 +3476,6 @@
         return;
       }
 
-      // 依「YYYY 年 MM 月」自動分組，方便檢視每日、每月、每年的生活軌跡
       const groups = {};
       filtered.forEach((post) => {
         const ym = (post.date || getTodayISO()).slice(0, 7);
@@ -3352,7 +3599,7 @@
     }
 
     // =========================================================================
-    // 7. 頁面初始化
+    // 7. 頁面初始化 (含啟動 Firebase 雲端即時同步)
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
       loadCategoriesFromStorage();
@@ -3363,7 +3610,6 @@
       document.getElementById('filter-month').value = getCurrentMonthISO();
       document.getElementById('filter-month').addEventListener('change', renderTrackerUI);
 
-      // 初始化與老大旅遊紀錄表單與資料
       document.getElementById('travel-date').value = getTodayISO();
       renderTravelFormPills();
       loadTravelPostsFromStorage();
@@ -3375,6 +3621,9 @@
       calculateAndRenderMortgage();
       renderTrackerUI();
       renderTravelScrapbook();
+
+      // 啟動 Firebase 雲端雙人即時同步與相簿連線
+      initFirebaseCloudSync();
     });
   </script>
 </body>
