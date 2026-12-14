@@ -1,0 +1,3381 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>可愛手繪手帳風・房貸試算＆收支記帳小管家</title>
+  <!-- 載入圓潤可愛的 Zen Maru Gothic 與 Noto Sans TC 字體 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Chart.js 視覺化圖表庫 -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Zen Maru Gothic"', '"Noto Sans TC"', 'sans-serif'],
+          },
+          colors: {
+            cream: {
+              bg: '#FFFDF7',
+              card: '#FFF8F0',
+              soft: '#FDF6EC'
+            },
+            cocoa: {
+              DEFAULT: '#5C4B51',
+              light: '#8E7880',
+              dark: '#3D2E33'
+            },
+            strawberry: {
+              light: '#FFE5EC',
+              DEFAULT: '#FFB5C5',
+              dark: '#FF7597'
+            },
+            mint: {
+              light: '#E3F9EE',
+              DEFAULT: '#A8E6CF',
+              dark: '#48B884'
+            },
+            pudding: {
+              light: '#FFF6D6',
+              DEFAULT: '#FFEAA7',
+              dark: '#F3B63A'
+            },
+            lavender: {
+              light: '#F1EEFC',
+              DEFAULT: '#DCD6F7',
+              dark: '#8C7AE6'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* 手繪手帳點點紙背景與 Q 彈果凍互動樣式 */
+    body {
+      background-color: #FFFDF7;
+      background-image: radial-gradient(#F3D8DF 1.25px, transparent 1.25px);
+      background-size: 22px 22px;
+      color: #5C4B51;
+    }
+
+    /* 溫馨夜間可可主題 - 高對比修正 */
+    body.dark-cocoa {
+      background-color: #241B1E;
+      background-image: radial-gradient(#3D2E33 1.25px, transparent 1.25px);
+      color: #FFF7F2;
+    }
+    body.dark-cocoa .kawaii-card {
+      background-color: #32262A;
+      border-color: #5C474E;
+      box-shadow: 0 8px 0 #1A1315;
+    }
+    body.dark-cocoa .kawaii-subcard {
+      background-color: #291F22;
+      border-color: #5C474E;
+    }
+    body.dark-cocoa .kawaii-input {
+      background-color: #22191C;
+      border-color: #69525A;
+      color: #FFF7F2;
+    }
+    body.dark-cocoa header,
+    body.dark-cocoa footer {
+      background-color: #2C2124;
+      border-color: #544047;
+    }
+    body.dark-cocoa .text-cocoa {
+      color: #FFF7F2;
+    }
+    body.dark-cocoa .text-cocoa-light {
+      color: #D8C3CA;
+    }
+    /* 修正夜間模式下淺色背景按鈕/膠囊的對比度 */
+    body.dark-cocoa .bg-white,
+    body.dark-cocoa .bg-white\/80,
+    body.dark-cocoa .bg-white\/90,
+    body.dark-cocoa .bg-white\/95 {
+      background-color: #3D2F34 !important;
+      color: #FFF7F2 !important;
+    }
+    body.dark-cocoa .bg-cream-soft,
+    body.dark-cocoa .bg-cream-soft\/50,
+    body.dark-cocoa .bg-cream-soft\/60,
+    body.dark-cocoa .bg-cream-soft\/80 {
+      background-color: #2A2023 !important;
+      color: #FFF7F2 !important;
+    }
+    body.dark-cocoa .bg-strawberry-light,
+    body.dark-cocoa .bg-strawberry-light\/40,
+    body.dark-cocoa .bg-strawberry-light\/45,
+    body.dark-cocoa .bg-strawberry-light\/50,
+    body.dark-cocoa .bg-strawberry-light\/60,
+    body.dark-cocoa .bg-strawberry-light\/70 {
+      background-color: #4D2D37 !important;
+      color: #FFE4EC !important;
+    }
+    body.dark-cocoa .bg-mint-light,
+    body.dark-cocoa .bg-mint-light\/35,
+    body.dark-cocoa .bg-mint-light\/40,
+    body.dark-cocoa .bg-mint-light\/50,
+    body.dark-cocoa .bg-mint-light\/60 {
+      background-color: #234236 !important;
+      color: #D7F9E9 !important;
+    }
+    body.dark-cocoa .bg-pudding-light,
+    body.dark-cocoa .bg-pudding-light\/45,
+    body.dark-cocoa .bg-pudding-light\/50,
+    body.dark-cocoa .bg-pudding-light\/60,
+    body.dark-cocoa .bg-pudding-light\/70 {
+      background-color: #4A3C22 !important;
+      color: #FFF2C6 !important;
+    }
+    body.dark-cocoa .bg-lavender-light,
+    body.dark-cocoa .bg-lavender-light\/40,
+    body.dark-cocoa .bg-lavender-light\/45 {
+      background-color: #38314D !important;
+      color: #EAE4FF !important;
+    }
+    /* 飽滿亮色小徽章維持深可可字色，確保高對比 */
+    body.dark-cocoa .bg-pudding,
+    body.dark-cocoa .bg-mint {
+      color: #2B1E22 !important;
+    }
+    body.dark-cocoa .kawaii-mascot-banner {
+      background: linear-gradient(90deg, #422931 0%, #3F3424 50%, #243B32 100%) !important;
+      border-color: #695058 !important;
+    }
+    body.dark-cocoa .kawaii-kpi-hero {
+      background: linear-gradient(135deg, #4B2B36 0%, #36282D 55%, #473923 100%) !important;
+    }
+    body.dark-cocoa .text-amber-700,
+    body.dark-cocoa .text-amber-600 {
+      color: #FFD166 !important;
+    }
+    body.dark-cocoa .text-mint-dark {
+      color: #6EE7B7 !important;
+    }
+    body.dark-cocoa .text-strawberry-dark {
+      color: #FF8FAB !important;
+    }
+    body.dark-cocoa .text-lavender-dark {
+      color: #C4B5FD !important;
+    }
+    body.dark-cocoa input[type="range"].kawaii-slider {
+      background: #4A383E;
+    }
+
+    /* 手繪手帳風大圓角卡片與立體厚底陰影 */
+    .kawaii-card {
+      background-color: #FFFFFF;
+      border: 2.5px solid #F6D8E0;
+      border-radius: 26px;
+      box-shadow: 0 7px 0 #F6D8E0;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .kawaii-subcard {
+      background-color: #FFF8F0;
+      border: 2px dashed #EBC7D1;
+      border-radius: 20px;
+    }
+
+    /* Q 彈果凍按鈕效果 */
+    .jelly-btn {
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+    .jelly-btn:hover {
+      transform: translateY(-2px) scale(1.02);
+    }
+    .jelly-btn:active {
+      transform: translateY(2px) scale(0.96);
+    }
+
+    /* 可愛自訂 Range 滑桿 */
+    input[type="range"].kawaii-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 10px;
+      border-radius: 999px;
+      background: #FFE5EC;
+      outline: none;
+    }
+    input[type="range"].kawaii-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #FF7597;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(255, 117, 151, 0.45);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].kawaii-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+    }
+
+    /* 飄浮金幣與愛心動畫 */
+    @keyframes floatUpSparkle {
+      0% {
+        opacity: 1;
+        transform: translateY(0) scale(0.7) rotate(0deg);
+      }
+      60% {
+        opacity: 1;
+        transform: translateY(-48px) scale(1.2) rotate(12deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-85px) scale(0.9) rotate(-10deg);
+      }
+    }
+    .sparkle-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      font-size: 1.5rem;
+      animation: floatUpSparkle 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 小吉祥物輕微呼吸搖擺 */
+    @keyframes cozyBounce {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-4px) rotate(2deg); }
+    }
+    .mascot-float {
+      animation: cozyBounce 3s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col selection:bg-strawberry-light selection:text-cocoa-dark">
+
+  <!-- 頂部可愛導覽列 -->
+  <header class="bg-white/95 backdrop-blur-md border-b-2 border-dashed border-strawberry sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <!-- 左側：可愛手繪房子與存錢筒 Logo -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <!-- 手繪感可愛小房子 SVG -->
+            <div class="w-12 h-12 rounded-2xl bg-strawberry-light border-2 border-strawberry flex items-center justify-center shadow-xs mascot-float">
+              <svg viewBox="0 0 64 64" class="w-9 h-9">
+                <!-- 屋頂 -->
+                <path d="M8 30 L32 10 L56 30 Z" fill="#FF8FAB" stroke="#5C4B51" stroke-width="3" stroke-linejoin="round"/>
+                <!-- 煙囪與愛心煙霧 -->
+                <rect x="42" y="13" width="6" height="10" rx="2" fill="#FFEAA7" stroke="#5C4B51" stroke-width="2.5"/>
+                <circle cx="46" cy="7" r="2.5" fill="#FFB5C5"/>
+                <!-- 屋身 -->
+                <rect x="14" y="28" width="36" height="26" rx="6" fill="#FFFDF7" stroke="#5C4B51" stroke-width="3"/>
+                <!-- 可愛小臉眼睛與腮紅 -->
+                <circle cx="24" cy="39" r="2.2" fill="#5C4B51"/>
+                <circle cx="40" cy="39" r="2.2" fill="#5C4B51"/>
+                <ellipse cx="20" cy="43" rx="3" ry="1.8" fill="#FFB5C5"/>
+                <ellipse cx="44" cy="43" rx="3" ry="1.8" fill="#FFB5C5"/>
+                <path d="M29 42 Q32 45 35 42" fill="none" stroke="#5C4B51" stroke-width="2.2" stroke-linecap="round"/>
+                <!-- 小門 -->
+                <path d="M28 54 L28 47 A4 4 0 0 1 36 47 L36 54" fill="#A8E6CF" stroke="#5C4B51" stroke-width="2.2"/>
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h1 class="text-lg sm:text-xl font-black text-cocoa tracking-wide">窩窩存錢手帳</h1>
+                <span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-pudding text-cocoa border border-pudding-dark/40">首購＆記帳</span>
+              </div>
+              <p class="text-xs text-cocoa-light font-medium">溫馨房貸精算 × 每日可愛收支小本本 ✨</p>
+            </div>
+          </div>
+
+          <!-- 手機版主題切換鈕 -->
+          <button type="button" onclick="toggleThemeMode()" title="切換奶油日間 / 可可夜間模式"
+            class="md:hidden jelly-btn p-2.5 rounded-2xl bg-lavender-light border-2 border-lavender text-cocoa text-xs font-bold">
+            <span id="theme-icon-mobile">🌙</span>
+          </button>
+        </div>
+
+        <!-- 右側：主功能分頁切換膠囊 + 主題切換 -->
+        <div class="flex items-center gap-2.5">
+          <nav class="flex flex-wrap sm:flex-nowrap bg-cream-soft p-1.5 rounded-2xl border-2 border-strawberry/60 w-full md:w-auto gap-1">
+            <button id="tab-btn-travel" onclick="switchMainTab('travel')"
+              class="jelly-btn flex-1 md:flex-none flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-cocoa-light hover:text-cocoa">
+              <span>✈️</span>
+              <span>與老大旅遊紀錄</span>
+              <span id="nav-travel-badge" class="ml-0.5 px-2 py-0.5 text-xs rounded-full bg-lavender text-cocoa font-black">0</span>
+            </button>
+            <button id="tab-btn-mortgage" onclick="switchMainTab('mortgage')"
+              class="jelly-btn flex-1 md:flex-none flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-strawberry-dark text-white shadow-xs">
+              <span>🏠</span>
+              <span>可愛房貸試算</span>
+            </button>
+            <button id="tab-btn-tracker" onclick="switchMainTab('tracker')"
+              class="jelly-btn flex-1 md:flex-none flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-cocoa-light hover:text-cocoa">
+              <span>🐷</span>
+              <span>日常收支記帳</span>
+              <span id="nav-tx-badge" class="ml-0.5 px-2 py-0.5 text-xs rounded-full bg-pudding text-cocoa font-black">0</span>
+            </button>
+          </nav>
+
+          <!-- 桌面版主題切換鈕 -->
+          <button type="button" onclick="toggleThemeMode()" title="切換奶油日間 / 可可夜間模式"
+            class="hidden md:flex jelly-btn items-center gap-1.5 px-3 py-2.5 rounded-2xl bg-lavender-light border-2 border-lavender text-cocoa text-xs font-bold">
+            <span id="theme-icon-desktop">🌙</span>
+            <span id="theme-label-desktop">可可夜燈</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 可愛吉祥物財務健康小幫手橫幅 (隨房貸佔收入比動態變換表情與小語) -->
+  <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-5">
+    <div class="kawaii-card kawaii-mascot-banner px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-3 bg-gradient-to-r from-strawberry-light/60 via-pudding-light/60 to-mint-light/60">
+      <div class="flex items-center gap-3.5">
+        <!-- 動態表情小豬存錢筒 SVG -->
+        <div id="mascot-piggy-box" class="w-12 h-12 rounded-2xl bg-white border-2 border-strawberry flex items-center justify-center shrink-0 shadow-xs">
+          <!-- 由 JS 動態注入對應心情 SVG -->
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-black px-2.5 py-0.5 rounded-full bg-white text-strawberry-dark border border-strawberry">存錢豬豬小叮嚀</span>
+            <span id="mascot-status-badge" class="text-xs font-bold text-cocoa-light">目前試算月付金：NT$ 50,592</span>
+          </div>
+          <p id="mascot-speech-text" class="text-sm sm:text-base font-bold text-cocoa mt-1">
+            太棒了！存錢小能手 ✨ 目前房貸負擔在健康範圍內喔！
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="syncMortgageToExpense(event)"
+          class="jelly-btn px-3.5 py-2 rounded-xl bg-white hover:bg-pudding-light border-2 border-pudding-dark/50 text-cocoa text-xs font-bold flex items-center gap-1.5 shadow-xs">
+          <span>💰</span>
+          <span>快速帶入本月房貸到記帳本</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 全域可愛 Toast 提示容器 -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- 主內容區塊 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ====================================================== -->
+    <!-- 功能一：可愛房貸試算機 (Kawaii Mortgage Calculator)     -->
+    <!-- ====================================================== -->
+    <section id="section-mortgage" class="space-y-6">
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- 左側：房貸條件設定面板 (5 欄) -->
+        <div class="lg:col-span-5 kawaii-card p-5 sm:p-6 space-y-5">
+          <div class="flex items-center justify-between border-b-2 border-dashed border-strawberry/60 pb-3">
+            <div class="flex items-center gap-2">
+              <span class="text-xl">🏡</span>
+              <h2 class="text-lg font-black text-cocoa">夢想小窩貸款設定</h2>
+            </div>
+            <button type="button" onclick="resetMortgageDefaults()"
+              class="jelly-btn text-xs font-bold text-cocoa bg-cream-soft hover:bg-strawberry-light border border-strawberry px-3 py-1.5 rounded-xl flex items-center gap-1">
+              <span>🔄</span>
+              <span>恢復首購預設</span>
+            </button>
+          </div>
+
+          <!-- 1. 房屋總價 (300萬 ~ 5,000萬) -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="input-home-price" class="text-sm font-bold text-cocoa flex items-center gap-1.5">
+                <span>🏷️</span><span>房屋總價</span>
+              </label>
+              <div class="flex items-center gap-1.5">
+                <input type="number" id="input-home-price" value="1500" min="100" max="10000" step="10"
+                  class="kawaii-input w-24 text-right font-black text-strawberry-dark bg-strawberry-light/40 border-2 border-strawberry rounded-xl px-2.5 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-strawberry-dark" />
+                <span class="text-sm font-bold text-cocoa">萬元</span>
+              </div>
+            </div>
+            <input type="range" id="slider-home-price" value="1500" min="300" max="5000" step="50"
+              class="kawaii-slider w-full" />
+            <div class="flex justify-between text-[11px] font-bold text-cocoa-light">
+              <span>300萬</span>
+              <span>1,500萬</span>
+              <span>3,000萬</span>
+              <span>5,000萬</span>
+            </div>
+          </div>
+
+          <!-- 2. 貸款成數 (5成 ~ 9成 / 50% ~ 90%) -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="input-ltv" class="text-sm font-bold text-cocoa flex items-center gap-1.5">
+                <span>🍰</span><span>貸款成數</span>
+              </label>
+              <div class="flex items-center gap-1.5">
+                <input type="number" id="input-ltv" value="80" min="10" max="95" step="1"
+                  class="kawaii-input w-20 text-right font-black text-strawberry-dark bg-strawberry-light/40 border-2 border-strawberry rounded-xl px-2.5 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-strawberry-dark" />
+                <span class="text-sm font-bold text-cocoa">%</span>
+              </div>
+            </div>
+            <input type="range" id="slider-ltv" value="80" min="50" max="90" step="5"
+              class="kawaii-slider w-full" />
+            <div class="kawaii-subcard px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="font-bold text-cocoa">
+                自備款 (<span id="label-down-pct">20</span>%)：<strong id="label-down-payment" class="text-strawberry-dark">300 萬元</strong>
+              </span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="setLtvQuick(70)" class="jelly-btn px-2 py-0.5 rounded-lg bg-white border border-strawberry/60 text-cocoa font-bold">7成</button>
+                <button type="button" onclick="setLtvQuick(80)" class="jelly-btn px-2 py-0.5 rounded-lg bg-white border border-strawberry/60 text-cocoa font-bold">8成</button>
+                <button type="button" onclick="setLtvQuick(85)" class="jelly-btn px-2 py-0.5 rounded-lg bg-white border border-strawberry/60 text-cocoa font-bold">85成</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. 貸款總額 (本金) -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="input-loan-amount" class="text-sm font-bold text-cocoa flex items-center gap-1.5">
+                <span>🪙</span><span>貸款總額 (本金)</span>
+              </label>
+              <div class="flex items-center gap-1.5">
+                <input type="number" id="input-loan-amount" value="1200" min="50" max="9000" step="10"
+                  class="kawaii-input w-24 text-right font-black text-mint-dark bg-mint-light/50 border-2 border-mint rounded-xl px-2.5 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-mint-dark" />
+                <span class="text-sm font-bold text-cocoa">萬元</span>
+              </div>
+            </div>
+            <input type="range" id="slider-loan-amount" value="1200" min="150" max="4500" step="50"
+              class="kawaii-slider w-full" />
+          </div>
+
+          <!-- 4. 年利率 (1.0% ~ 6.0%，步進 0.05%) -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="input-rate" class="text-sm font-bold text-cocoa flex items-center gap-1.5">
+                <span>🎀</span><span>房貸年利率</span>
+              </label>
+              <div class="flex items-center gap-1.5">
+                <input type="number" id="input-rate" value="3.00" min="0.5" max="10" step="0.05"
+                  class="kawaii-input w-20 text-right font-black text-strawberry-dark bg-strawberry-light/40 border-2 border-strawberry rounded-xl px-2.5 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-strawberry-dark" />
+                <span class="text-sm font-bold text-cocoa">%</span>
+              </div>
+            </div>
+            <input type="range" id="slider-rate" value="3.00" min="1.0" max="6.0" step="0.05"
+              class="kawaii-slider w-full" />
+            <!-- 快捷利率按鈕 -->
+            <div class="flex flex-wrap items-center justify-between gap-1.5 pt-0.5">
+              <button type="button" onclick="setRateQuick(1.775)"
+                class="jelly-btn flex-1 px-2 py-1.5 rounded-xl bg-mint-light hover:bg-mint/60 border border-mint text-cocoa text-[11px] font-bold text-center">
+                🌱 新青安參考 1.775%
+              </button>
+              <button type="button" onclick="setRateQuick(2.2)"
+                class="jelly-btn flex-1 px-2 py-1.5 rounded-xl bg-pudding-light hover:bg-pudding/70 border border-pudding-dark/40 text-cocoa text-[11px] font-bold text-center">
+                🌼 一般首購 2.2%
+              </button>
+              <button type="button" onclick="setRateQuick(3.0)"
+                class="jelly-btn flex-1 px-2 py-1.5 rounded-xl bg-strawberry-light hover:bg-strawberry/60 border border-strawberry text-cocoa text-[11px] font-bold text-center">
+                🍓 目前設定 3.0%
+              </button>
+            </div>
+          </div>
+
+          <!-- 5. 貸款年限 (10~40年) & 寬限期 (0~5年) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <label for="input-years" class="text-sm font-bold text-cocoa">📅 貸款年限</label>
+                <div class="flex items-center gap-1">
+                  <input type="number" id="input-years" value="30" min="5" max="40" step="1"
+                    class="kawaii-input w-16 text-right font-black text-strawberry-dark bg-strawberry-light/40 border-2 border-strawberry rounded-xl px-2 py-1 text-sm focus:outline-none" />
+                  <span class="text-xs font-bold text-cocoa">年</span>
+                </div>
+              </div>
+              <input type="range" id="slider-years" value="30" min="10" max="40" step="5"
+                class="kawaii-slider w-full" />
+              <div class="flex justify-between text-[11px] font-bold text-cocoa-light">
+                <button type="button" onclick="setYearsQuick(20)" class="hover:text-strawberry-dark">20年</button>
+                <button type="button" onclick="setYearsQuick(30)" class="hover:text-strawberry-dark">30年</button>
+                <button type="button" onclick="setYearsQuick(40)" class="hover:text-strawberry-dark">40年</button>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <label for="input-grace" class="text-sm font-bold text-cocoa">⏳ 寬限期</label>
+                <div class="flex items-center gap-1">
+                  <input type="number" id="input-grace" value="0" min="0" max="5" step="1"
+                    class="kawaii-input w-16 text-right font-black text-pudding-dark bg-pudding-light/70 border-2 border-pudding-dark/50 rounded-xl px-2 py-1 text-sm focus:outline-none" />
+                  <span class="text-xs font-bold text-cocoa">年</span>
+                </div>
+              </div>
+              <input type="range" id="slider-grace" value="0" min="0" max="5" step="1"
+                class="kawaii-slider w-full" />
+              <div class="flex justify-between text-[11px] font-bold text-cocoa-light">
+                <span>無寬限</span>
+                <span>3年</span>
+                <span>5年</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6. 還款方式切換 -->
+          <div class="space-y-2">
+            <label class="text-sm font-bold text-cocoa block">🧁 還款方式選擇</label>
+            <div class="grid grid-cols-2 gap-2.5">
+              <label class="cursor-pointer">
+                <input type="radio" name="repayment-method" value="equal-pi" checked class="peer sr-only" />
+                <div class="jelly-btn p-3 rounded-2xl border-2 border-strawberry/50 bg-cream-soft peer-checked:border-strawberry-dark peer-checked:bg-strawberry-light/70 text-center">
+                  <div class="text-sm font-black text-cocoa">本息平均攤還</div>
+                  <div class="text-[11px] font-medium text-cocoa-light mt-0.5">每月總繳金額固定</div>
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="repayment-method" value="equal-p" class="peer sr-only" />
+                <div class="jelly-btn p-3 rounded-2xl border-2 border-strawberry/50 bg-cream-soft peer-checked:border-strawberry-dark peer-checked:bg-strawberry-light/70 text-center">
+                  <div class="text-sm font-black text-cocoa">本金平均攤還</div>
+                  <div class="text-[11px] font-medium text-cocoa-light mt-0.5">前期繳多、逐月遞減</div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- 一鍵連動按鈕：把每月房貸加入記帳固定支出 -->
+          <div class="pt-1">
+            <button type="button" onclick="syncMortgageToExpense(event)"
+              class="jelly-btn w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-strawberry-dark to-pink-500 text-white font-black text-sm shadow-md shadow-strawberry/50 flex items-center justify-center gap-2">
+              <span>🏠</span>
+              <span>把每月房貸加入記帳固定支出</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 右側：可愛 KPI 卡片 + 互動雙模式圖表 (7 欄) -->
+        <div class="lg:col-span-7 flex flex-col gap-6">
+
+          <!-- 5 張可愛重點試算卡片 -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- 主卡片：每月應繳金額 (跨兩欄突出顯示) -->
+            <div class="sm:col-span-2 kawaii-card kawaii-kpi-hero p-5 bg-gradient-to-br from-strawberry-light via-white to-pudding-light border-strawberry-dark/60">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span id="kpi-monthly-title" class="text-xs font-black px-3 py-1 rounded-full bg-strawberry-dark text-white">
+                  每月應繳金額 (本息平均攤還)
+                </span>
+                <span id="kpi-loan-principal-badge" class="text-xs font-bold text-cocoa bg-white/80 px-3 py-1 rounded-full border border-strawberry">
+                  貸款總額：1,200 萬元
+                </span>
+              </div>
+              <div class="mt-3 flex flex-wrap items-baseline justify-between gap-2">
+                <div class="flex items-baseline gap-1.5">
+                  <span class="text-base font-black text-strawberry-dark">NT$</span>
+                  <span id="kpi-monthly-payment" class="text-4xl font-black text-cocoa tracking-tight">50,592</span>
+                  <span class="text-xs font-bold text-cocoa-light">/ 月</span>
+                </div>
+                <p id="kpi-monthly-sub" class="text-xs font-bold text-cocoa bg-white/90 px-3 py-1.5 rounded-xl border border-dashed border-strawberry">
+                  首月本金 20,592 元 ＋ 利息 30,000 元
+                </p>
+              </div>
+            </div>
+
+            <!-- 卡片 2：自備款金額 -->
+            <div class="kawaii-card p-4 sm:p-5 bg-mint-light/35 border-mint">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-cocoa">🐷 自備款需求</span>
+                <span id="kpi-down-pct-pill" class="text-[11px] font-black px-2 py-0.5 rounded-full bg-mint text-cocoa">自備 20%</span>
+              </div>
+              <div class="mt-2 flex items-baseline gap-1">
+                <span class="text-xs font-bold text-mint-dark">NT$</span>
+                <span id="kpi-down-payment" class="text-2xl font-black text-cocoa">3,000,000</span>
+              </div>
+              <p id="kpi-down-sub" class="mt-1 text-xs font-medium text-cocoa-light">
+                房屋總價 1,500 萬 − 貸款 1,200 萬
+              </p>
+            </div>
+
+            <!-- 卡片 3：總繳利息 -->
+            <div class="kawaii-card p-4 sm:p-5 bg-pudding-light/45 border-pudding-dark/50">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-cocoa">🍯 貸款期間總繳利息</span>
+                <span id="kpi-interest-ratio-pill" class="text-[11px] font-black px-2 py-0.5 rounded-full bg-pudding text-cocoa">佔本金 51.8%</span>
+              </div>
+              <div class="mt-2 flex items-baseline gap-1">
+                <span class="text-xs font-bold text-pudding-dark">NT$</span>
+                <span id="kpi-total-interest" class="text-2xl font-black text-amber-700">6,213,294</span>
+              </div>
+              <p id="kpi-interest-sub" class="mt-1 text-xs font-medium text-cocoa-light">
+                利率 3.0% 累積利息支出
+              </p>
+            </div>
+
+            <!-- 卡片 4：本利和總計 (跨兩欄顯示建議月收入) -->
+            <div class="sm:col-span-2 kawaii-card p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-lavender-light/40 border-lavender">
+              <div>
+                <span class="text-xs font-bold text-cocoa">🎀 本利和總還款金額</span>
+                <div class="mt-0.5 flex items-baseline gap-1">
+                  <span class="text-xs font-bold text-lavender-dark">NT$</span>
+                  <span id="kpi-total-payment" class="text-xl font-black text-cocoa">18,213,294</span>
+                </div>
+              </div>
+              <div class="kawaii-subcard px-3.5 py-2 text-xs font-bold text-cocoa bg-white/80">
+                💡 <span id="kpi-suggested-income">建議家庭月收入：8.6 萬 ～ 11.1 萬元以上</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 互動式可愛圖表卡片 (支援切換曲線圖 / 堆疊長條圖) -->
+          <div class="kawaii-card p-5 flex-1 flex flex-col">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+              <div>
+                <h3 class="text-base font-black text-cocoa flex items-center gap-1.5">
+                  <span>📈</span><span>可愛還款進度視覺圖</span>
+                </h3>
+                <p id="mortgage-chart-desc" class="text-xs font-medium text-cocoa-light">觀察剩餘貸款本金每年慢慢變少的療癒曲線 ✨</p>
+              </div>
+
+              <!-- 圖表模式切換按鈕 -->
+              <div class="flex bg-cream-soft p-1 rounded-2xl border border-strawberry/60 self-start">
+                <button type="button" id="mchart-mode-balance" onclick="setMortgageChartMode('balance')"
+                  class="jelly-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-strawberry-dark text-white shadow-xs">
+                  📉 剩餘本金曲線
+                </button>
+                <button type="button" id="mchart-mode-stacked" onclick="setMortgageChartMode('stacked')"
+                  class="jelly-btn px-3 py-1.5 rounded-xl text-xs font-bold text-cocoa-light hover:text-cocoa">
+                  📊 每年本金vs利息
+                </button>
+              </div>
+            </div>
+
+            <div class="relative w-full h-64 sm:h-72">
+              <canvas id="mortgage-chart"></canvas>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- 下半部：完整逐年還款明細表 (支援展開/收合全部年份 & 匯出 CSV) -->
+      <div class="kawaii-card overflow-hidden">
+        <div class="p-5 sm:px-6 border-b-2 border-dashed border-strawberry/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-cream-soft/60">
+          <div>
+            <h3 class="text-base font-black text-cocoa flex items-center gap-2">
+              <span>📋</span>
+              <span>逐年每月房貸還款明細手帳 (第 1 年 ～ 第 <span id="table-total-years">30</span> 年)</span>
+            </h3>
+            <p class="text-xs font-medium text-cocoa-light mt-0.5">清楚掌握每一年的平均月付金、償還本金、利息與年底剩餘本金</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btn-toggle-years" onclick="toggleExpandAllYears()"
+              class="jelly-btn px-3.5 py-2 rounded-xl bg-lavender-light hover:bg-lavender border border-lavender-dark/40 text-xs font-bold text-cocoa flex items-center gap-1.5">
+              <span id="toggle-years-icon">🔽</span>
+              <span id="toggle-years-text">展開全部 30 年明細</span>
+            </button>
+            <button type="button" onclick="exportAmortizationCSV()"
+              class="jelly-btn px-3.5 py-2 rounded-xl bg-mint-light hover:bg-mint/70 border border-mint-dark/40 text-xs font-bold text-cocoa flex items-center gap-1.5">
+              <span>📥</span>
+              <span>匯出 CSV 攤還表</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-strawberry-light/50 border-b-2 border-strawberry/50 text-xs font-black text-cocoa">
+              <tr>
+                <th class="py-3.5 px-4 sm:px-6">年度</th>
+                <th class="py-3.5 px-4 text-right">每月應繳金額</th>
+                <th class="py-3.5 px-4 text-right">平均月還本金</th>
+                <th class="py-3.5 px-4 text-right">平均月繳利息</th>
+                <th class="py-3.5 px-4 text-right hidden md:table-cell">本金 vs 利息比例</th>
+                <th class="py-3.5 px-4 sm:px-6 text-right">年底剩餘本金</th>
+              </tr>
+            </thead>
+            <tbody id="amortization-tbody" class="divide-y divide-dashed divide-strawberry/40 text-sm">
+              <!-- 由 JavaScript 動態渲染 -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ====================================================== -->
+    <!-- 功能三：與老大旅遊紀錄 (Couple Travel & Life Scrapbook)  -->
+    <!-- ====================================================== -->
+    <section id="section-travel" class="hidden space-y-6">
+
+      <!-- 頂部工具列：年 / 月時間軸篩選與甜蜜回憶統計 -->
+      <div class="kawaii-card p-4 sm:px-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="text-sm font-black text-cocoa flex items-center gap-1.5">
+            <span>📸</span><span>回憶時間軸：</span>
+          </span>
+          <select id="travel-filter-year" onchange="onTravelYearFilterChange()"
+            class="kawaii-input border-2 border-strawberry rounded-xl px-3 py-1.5 text-xs sm:text-sm font-bold text-cocoa bg-cream-soft focus:outline-none">
+            <option value="all">🌟 全部年份</option>
+          </select>
+          <select id="travel-filter-month" onchange="renderTravelScrapbook()"
+            class="kawaii-input border-2 border-strawberry rounded-xl px-3 py-1.5 text-xs sm:text-sm font-bold text-cocoa bg-cream-soft focus:outline-none">
+            <option value="all">🗓️ 全部月份</option>
+            <option value="01">1 月</option>
+            <option value="02">2 月</option>
+            <option value="03">3 月</option>
+            <option value="04">4 月</option>
+            <option value="05">5 月</option>
+            <option value="06">6 月</option>
+            <option value="07">7 月</option>
+            <option value="08">8 月</option>
+            <option value="09">9 月</option>
+            <option value="10">10 月</option>
+            <option value="11">11 月</option>
+            <option value="12">12 月</option>
+          </select>
+          <input type="text" id="travel-filter-search" oninput="renderTravelScrapbook()" placeholder="🔍 搜尋地點、標題或心情..."
+            class="kawaii-input border-2 border-strawberry/70 rounded-xl px-3 py-1.5 text-xs font-medium text-cocoa bg-white focus:outline-none focus:ring-2 focus:ring-strawberry-dark" />
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="travel-summary-pill" class="px-3 py-1.5 rounded-xl text-xs font-black bg-pudding-light border border-pudding-dark/40 text-cocoa">
+            💕 共累積 0 篇甜蜜足跡
+          </span>
+          <button type="button" onclick="exportTravelJSON()"
+            class="jelly-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-cream-soft hover:bg-strawberry-light border border-strawberry text-cocoa flex items-center gap-1">
+            <span>💾</span><span>備份回憶錄</span>
+          </button>
+          <label class="jelly-btn cursor-pointer px-3 py-1.5 rounded-xl text-xs font-bold bg-cream-soft hover:bg-strawberry-light border border-strawberry text-cocoa flex items-center gap-1">
+            <span>📂</span><span>匯入回憶</span>
+            <input type="file" accept=".json" class="hidden" onchange="importTravelJSON(event)" />
+          </label>
+        </div>
+      </div>
+
+      <!-- 主體版面：左側寫日記＆放照片表單 + 右側拍立得時間軸回憶牆 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- 左側：寫一篇與老大的旅遊/生活日記 (5 欄) -->
+        <div class="lg:col-span-5 kawaii-card p-5 sm:p-6">
+          <div class="flex items-center justify-between border-b-2 border-dashed border-strawberry/60 pb-3 mb-4">
+            <div class="flex items-center gap-2">
+              <span class="text-xl">💌</span>
+              <h3 id="travel-form-title" class="text-base font-black text-cocoa">記錄與老大的小旅行＆日常</h3>
+            </div>
+            <button type="button" id="btn-cancel-travel-edit" onclick="cancelEditTravel()"
+              class="hidden jelly-btn text-xs font-bold px-2.5 py-1 rounded-xl bg-cream-soft border border-strawberry text-cocoa">
+              取消修改
+            </button>
+          </div>
+
+          <form id="travel-form" onsubmit="handleTravelSubmit(event)" class="space-y-4">
+            <input type="hidden" id="travel-edit-id" value="" />
+
+            <!-- 主題標籤選擇 (旅遊出遊 / 美食約會 / 居家生活 / 紀念日) -->
+            <div>
+              <label class="block text-xs font-bold text-cocoa mb-1.5">🎀 選擇回憶主題貼紙</label>
+              <div id="travel-tag-pills" class="grid grid-cols-2 gap-2">
+                <!-- 由 JS 動態渲染 -->
+              </div>
+              <input type="hidden" id="travel-tag" value="✈️ 甜蜜小旅行" />
+            </div>
+
+            <!-- 文章標題 -->
+            <div>
+              <label for="travel-title" class="block text-xs font-bold text-cocoa mb-1">✨ 標題名稱</label>
+              <input type="text" id="travel-title" required placeholder="例如：跟老大去宜蘭看海吃甜點 🌊"
+                class="kawaii-input w-full px-3.5 py-2 rounded-2xl border-2 border-strawberry bg-cream-soft/50 text-sm font-black text-cocoa focus:outline-none focus:ring-2 focus:ring-strawberry-dark" />
+            </div>
+
+            <!-- 日期 & 地點打卡 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="travel-date" class="block text-xs font-bold text-cocoa mb-1">📅 紀錄日期</label>
+                <input type="date" id="travel-date" required
+                  class="kawaii-input w-full px-3 py-2 rounded-2xl border-2 border-strawberry bg-cream-soft/50 text-sm font-bold text-cocoa focus:outline-none focus:ring-2 focus:ring-strawberry-dark" />
+              </div>
+              <div>
+                <label for="travel-location" class="block text-xs font-bold text-cocoa mb-1">📍 打卡地點</label>
+                <input type="text" id="travel-location" placeholder="例如：台南安平、我們的新家"
+                  class="kawaii-input w-full px-3 py-2 rounded-2xl border-2 border-strawberry bg-cream-soft/50 text-sm font-bold text-cocoa focus:outline-none focus:ring-2 focus:ring-strawberry-dark" />
+              </div>
+            </div>
+
+            <!-- 心情與天氣小貼紙 -->
+            <div>
+              <label class="block text-xs font-bold text-cocoa mb-1">🌤️ 當天心情與天氣</label>
+              <div id="travel-mood-pills" class="flex flex-wrap gap-1.5">
+                <!-- 由 JS 動態渲染 -->
+              </div>
+              <input type="hidden" id="travel-mood" value="🥰 超級幸福" />
+            </div>
+
+            <!-- 長篇故事文章內容 -->
+            <div>
+              <label for="travel-content" class="block text-xs font-bold text-cocoa mb-1">📖 寫下你們的故事與點滴</label>
+              <textarea id="travel-content" rows="5" required
+                placeholder="把今天跟老大一起去哪裡玩、吃了什麼好吃的、發生什麼有趣的小事通通寫下來吧..."
+                class="kawaii-input w-full px-3.5 py-2.5 rounded-2xl border-2 border-strawberry bg-cream-soft/50 text-sm font-medium text-cocoa leading-relaxed focus:outline-none focus:ring-2 focus:ring-strawberry-dark"></textarea>
+            </div>
+
+            <!-- 上傳多張合照/風景照 (自動壓縮優化儲存空間) -->
+            <div class="kawaii-subcard p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-black text-cocoa flex items-center gap-1">
+                  <span>🖼️</span><span>放上甜蜜照片 (最多 6 張)</span>
+                </label>
+                <label class="jelly-btn cursor-pointer px-3 py-1 rounded-xl bg-lavender-light hover:bg-lavender border border-lavender-dark/40 text-xs font-bold text-cocoa">
+                  <span>📷 挑選照片</span>
+                  <input type="file" id="travel-photo-input" accept="image/*" multiple class="hidden" onchange="handleTravelPhotoUpload(event)" />
+                </label>
+              </div>
+              <p class="text-[11px] text-cocoa-light">系統會自動幫照片瘦身壓縮，方便長久保存在手帳裡喔 ✨</p>
+
+              <!-- 照片預覽網格 -->
+              <div id="travel-photo-preview-grid" class="grid grid-cols-3 gap-2">
+                <!-- 由 JS 動態渲染預覽圖 -->
+              </div>
+            </div>
+
+            <button type="submit" id="travel-submit-btn"
+              class="jelly-btn w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-strawberry-dark to-pink-500 text-white font-black text-sm shadow-md shadow-strawberry/50 flex items-center justify-center gap-2">
+              <span>💕</span>
+              <span>收藏進與老大的旅遊手帳！</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- 右側：按年 / 月分組的拍立得故事時間軸 (7 欄) -->
+        <div class="lg:col-span-7 space-y-6" id="travel-timeline-container">
+          <!-- 由 JS 動態渲染每一年、每一月的甜蜜文章與相片牆 -->
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ====================================================== -->
+    <!-- 功能二：可愛日常收支記帳本 (Kawaii Expense Tracker)     -->
+    <!-- ====================================================== -->
+    <section id="section-tracker" class="hidden space-y-6">
+
+      <!-- 頂部工具列：月份篩選與備份還原匯出 -->
+      <div class="kawaii-card p-4 sm:px-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="text-sm font-black text-cocoa flex items-center gap-1.5">
+            <span>🗓️</span><span>查看月份：</span>
+          </span>
+          <input type="month" id="filter-month"
+            class="kawaii-input border-2 border-strawberry rounded-xl px-3 py-1.5 text-sm font-bold text-cocoa bg-cream-soft focus:outline-none focus:ring-2 focus:ring-strawberry-dark" />
+          <button type="button" onclick="setFilterAllMonths()"
+            class="jelly-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-pudding-light hover:bg-pudding border border-pudding-dark/40 text-cocoa">
+            🌈 顯示全部月份
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="loadSampleTransactions()"
+            class="jelly-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-lavender-light hover:bg-lavender border border-lavender-dark/30 text-cocoa flex items-center gap-1">
+            <span>✨</span><span>載入範例資料</span>
+          </button>
+          <button type="button" onclick="exportTransactionsCSV()"
+            class="jelly-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-mint-light hover:bg-mint/70 border border-mint-dark/30 text-cocoa flex items-center gap-1">
+            <span>📊</span><span>匯出記帳 CSV</span>
+          </button>
+          <button type="button" onclick="exportTransactionsJSON()"
+            class="jelly-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-cream-soft hover:bg-strawberry-light border border-strawberry text-cocoa flex items-center gap-1">
+            <span>💾</span><span>匯出 JSON 備份</span>
+          </button>
+          <label class="jelly-btn cursor-pointer px-3 py-1.5 rounded-xl text-xs font-bold bg-cream-soft hover:bg-strawberry-light border border-strawberry text-cocoa flex items-center gap-1">
+            <span>📂</span><span>匯入還原</span>
+            <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="importTransactionsJSON(event)" />
+          </label>
+        </div>
+      </div>
+
+      <!-- 4 張財務總覽與健康度儀表板卡片 -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- 本月總收入 -->
+        <div class="kawaii-card p-5 bg-mint-light/40 border-mint">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-cocoa">💰 本期總收入</span>
+            <span class="text-lg">🍀</span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-1">
+            <span class="text-xs font-bold text-mint-dark">NT$</span>
+            <span id="tracker-total-income" class="text-2xl font-black text-mint-dark">0</span>
+          </div>
+          <p id="tracker-income-count" class="mt-1 text-xs font-medium text-cocoa-light">共 0 筆收入紀錄</p>
+        </div>
+
+        <!-- 本月總支出 -->
+        <div class="kawaii-card p-5 bg-strawberry-light/45 border-strawberry">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-cocoa">💸 本期總支出</span>
+            <span class="text-lg">🍓</span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-1">
+            <span class="text-xs font-bold text-strawberry-dark">NT$</span>
+            <span id="tracker-total-expense" class="text-2xl font-black text-strawberry-dark">0</span>
+          </div>
+          <p id="tracker-expense-count" class="mt-1 text-xs font-medium text-cocoa-light">共 0 筆支出紀錄</p>
+        </div>
+
+        <!-- 本月結餘 (可儲蓄金額) -->
+        <div class="kawaii-card p-5 bg-lavender-light/45 border-lavender">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-cocoa">🐷 本期結餘 (可儲蓄)</span>
+            <span class="text-lg">✨</span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-1">
+            <span class="text-xs font-bold text-lavender-dark">NT$</span>
+            <span id="tracker-net-balance" class="text-2xl font-black text-cocoa">0</span>
+          </div>
+          <p id="tracker-savings-rate" class="mt-1 text-xs font-bold text-cocoa-light">儲蓄率：0%</p>
+        </div>
+
+        <!-- 房貸佔月收入比例 + 可愛進度條 -->
+        <div class="kawaii-card p-5 bg-pudding-light/50 border-pudding-dark/50">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-cocoa">🏠 房貸佔收入比例</span>
+            <span id="tracker-mortgage-ratio" class="text-lg font-black text-amber-700">0%</span>
+          </div>
+          <div class="mt-2.5 w-full h-3 bg-white rounded-full border border-pudding-dark/40 overflow-hidden p-0.5">
+            <div id="tracker-mortgage-bar" class="h-full rounded-full bg-mint-dark transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <p id="tracker-mortgage-status" class="mt-1.5 text-[11px] font-bold text-cocoa-light">
+            健康水位建議低於 35%～40%
+          </p>
+        </div>
+      </div>
+
+      <!-- 中間區塊：左側快速記帳表單 + 右側可愛分類圓餅圖 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- 快速記帳表單 (5 欄) -->
+        <div class="lg:col-span-5 kawaii-card p-5 sm:p-6">
+          <div class="flex items-center justify-between border-b-2 border-dashed border-strawberry/60 pb-3 mb-4">
+            <div class="flex items-center gap-2">
+              <span class="text-xl">✏️</span>
+              <h3 id="tx-form-title" class="text-lg font-black text-cocoa">寫一筆可愛帳務</h3>
+            </div>
+            <button type="button" id="btn-cancel-edit" onclick="cancelEditTransaction()"
+              class="hidden text-xs font-bold text-strawberry-dark hover:underline">
+              取消編輯
+            </button>
+          </div>
+
+          <form id="tx-form" onsubmit="handleTransactionSubmit(event)" class="space-y-4">
+            <input type="hidden" id="tx-edit-id" value="" />
+
+            <!-- 類型切換：「支出 💸」vs「收入 💰」 -->
+            <div class="grid grid-cols-2 gap-2.5 p-1.5 bg-cream-soft rounded-2xl border-2 border-strawberry/50">
+              <button type="button" id="tx-type-expense" onclick="setTransactionType('expense')"
+                class="jelly-btn py-2 rounded-xl text-sm font-black bg-strawberry-dark text-white shadow-xs">
+                支出 💸
+              </button>
+              <button type="button" id="tx-type-income" onclick="setTransactionType('income')"
+                class="jelly-btn py-2 rounded-xl text-sm font-black text-cocoa-light hover:text-cocoa">
+                收入 💰
+              </button>
+            </div>
+
+            <!-- 第一層：可愛分類貼紙選擇器 + 新增自訂分類貼紙 -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-bold text-cocoa">🏷️ 選擇分類貼紙</label>
+                <button type="button" onclick="toggleAddCategoryBox()"
+                  class="jelly-btn text-[11px] font-bold px-2.5 py-1 rounded-full bg-lavender-light hover:bg-lavender border border-lavender-dark/40 text-cocoa">
+                  ➕ 新增分類貼紙
+                </button>
+              </div>
+
+              <!-- 新增自訂分類抽屜 -->
+              <div id="add-category-drawer" class="hidden kawaii-subcard p-3 space-y-2.5">
+                <div class="text-[11px] font-black text-cocoa">✨ 建立專屬分類貼紙</div>
+                <div class="flex items-center gap-2">
+                  <input type="text" id="new-cat-emoji" value="🧋" maxlength="4" placeholder="圖示"
+                    class="kawaii-input w-12 text-center py-1.5 rounded-xl border-2 border-strawberry bg-white text-sm font-bold" />
+                  <input type="text" id="new-cat-name" placeholder="分類名稱 (如：寵物毛孩)"
+                    class="kawaii-input flex-1 px-2.5 py-1.5 rounded-xl border-2 border-strawberry bg-white text-xs font-bold" />
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5" id="new-cat-color-swatches"></div>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="toggleAddCategoryBox(false)"
+                      class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-cocoa-light">取消</button>
+                    <button type="button" onclick="handleCreateCustomCategory()"
+                      class="jelly-btn px-3 py-1 rounded-lg bg-strawberry-dark text-white text-[11px] font-black">建立貼紙</button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="tx-category-pills" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                <!-- 由 JS 動態生成帶 Emoji 的可愛分類標籤按鈕 -->
+              </div>
+              <input type="hidden" id="tx-category" value="🏠 房貸支出" />
+            </div>
+
+            <!-- 第二層：細分明細子標籤選擇器 -->
+            <div class="kawaii-subcard p-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-cocoa">
+                  📑 <span id="subcat-parent-title">房貸支出</span>・細分明細 <span class="text-[11px] font-normal text-cocoa-light">(可選)</span>
+                </span>
+                <button type="button" onclick="toggleAddSubcategoryInput()"
+                  class="jelly-btn text-[11px] font-bold px-2 py-0.5 rounded-full bg-mint-light border border-mint-dark/40 text-cocoa">
+                  ＋ 新增細項
+                </button>
+              </div>
+
+              <div id="add-subcat-row" class="hidden flex items-center gap-1.5">
+                <input type="text" id="new-subcat-name" placeholder="輸入細項名稱 (如：手搖飲、管理費)"
+                  class="kawaii-input flex-1 px-2.5 py-1 rounded-xl border-2 border-mint bg-white text-xs font-bold" />
+                <button type="button" onclick="handleAddSubcategory()"
+                  class="jelly-btn px-2.5 py-1 rounded-xl bg-mint-dark text-white text-xs font-black">加入</button>
+              </div>
+
+              <div id="tx-subcategory-pills" class="flex flex-wrap gap-1.5">
+                <!-- 由 JS 動態渲染細分明細標籤 -->
+              </div>
+              <input type="hidden" id="tx-subcategory" value="" />
+            </div>
+
+            <!-- 金額輸入 + 一鍵帶入本月房貸快捷鈕 -->
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label for="tx-amount" class="text-xs font-bold text-cocoa">🪙 金額 (NT$)</label>
+                <button type="button" onclick="fillMortgageAmountToForm()"
+                  class="jelly-btn text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-pudding-light hover:bg-pudding border border-pudding-dark/50 text-cocoa">
+                  🏠 一鍵帶入本月房貸 (<span id="quick-mortgage-hint">50,592</span>)
+                </button>
+              </div>
+              <div class="relative">
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-strawberry-dark font-black text-sm">NT$</span>
+                <input type="number" id="tx-amount" required min="1" step="1" placeholder="輸入金額，例如 50592"
+                  class="kawaii-input w-full pl-12 pr-4 py-2.5 rounded-2xl border-2 border-strawberry bg-cream-soft/50 text-base font-black text-cocoa focus:outline-none focus:ring-2 focus:ring-strawberry-dark" />
+              </div>
+            </div>
+
+            <!-- 日期 & 備註說明 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="tx-date" class="block text-xs font-bold text-cocoa mb-1">📅 日期</label>
+                <input type="date" id="tx-date" required
+                  class="kawaii-input w-full px-3 py-2 rounded-2xl border-2 border-strawberry bg-cream-soft/50 text-sm font-bold text-cocoa focus:outline-none focus:ring-2 focus:ring-strawberry-dark" />
+              </div>
+              <div>
+                <label for="tx-note" class="block text-xs font-bold text-cocoa mb-1">📝 備註說明</label>
+                <input type="text" id="tx-note" placeholder="例如：每月房貸、午餐便當"
+                  class="kawaii-input w-full px-3 py-2 rounded-2xl border-2 border-strawberry bg-cream-soft/50 text-sm font-medium text-cocoa focus:outline-none focus:ring-2 focus:ring-strawberry-dark" />
+              </div>
+            </div>
+
+            <button type="submit" id="tx-submit-btn"
+              class="jelly-btn w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-strawberry-dark to-pink-500 text-white font-black text-sm shadow-md shadow-strawberry/50 flex items-center justify-center gap-2">
+              <span>💖</span>
+              <span>貼進我的記帳本！</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- 右側：可愛分類圓餅圖 (7 欄，支援點擊分類展開細分明細佔比) -->
+        <div class="lg:col-span-7 kawaii-card p-5 sm:p-6 flex flex-col">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="text-base font-black text-cocoa flex items-center gap-1.5">
+                  <span>🍩</span><span>甜甜圈收支結構分析</span>
+                </h3>
+                <button type="button" id="btn-donut-back" onclick="resetDonutDrilldown()"
+                  class="hidden jelly-btn px-2.5 py-0.5 rounded-full text-[11px] font-black bg-pudding-light border border-pudding-dark/50 text-cocoa">
+                  ⬅ 返回全部分類
+                </button>
+              </div>
+              <p id="donut-subtitle" class="text-xs font-medium text-cocoa-light">點擊右側任一分類列，可展開查看「細分明細」花費佔比 ✨</p>
+            </div>
+            <div class="flex bg-cream-soft p-1 rounded-2xl border border-strawberry/60 self-start">
+              <button type="button" id="chart-mode-expense" onclick="setDonutChartMode('expense')"
+                class="jelly-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-strawberry-dark text-white shadow-xs">
+                💸 支出佔比
+              </button>
+              <button type="button" id="chart-mode-income" onclick="setDonutChartMode('income')"
+                class="jelly-btn px-3 py-1.5 rounded-xl text-xs font-bold text-cocoa-light hover:text-cocoa">
+                💰 收入佔比
+              </button>
+            </div>
+          </div>
+
+          <div class="flex-1 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+            <div class="md:col-span-6 relative h-56 flex items-center justify-center">
+              <canvas id="tracker-donut-chart"></canvas>
+              <div id="donut-empty-state" class="hidden text-center text-xs font-bold text-cocoa-light">
+                🐷 目前條件下還沒有紀錄喔～
+              </div>
+            </div>
+            <div id="donut-legend-list" class="md:col-span-6 space-y-2.5 max-h-56 overflow-y-auto pr-1">
+              <!-- 由 JS 動態生成分類佔比條 -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部：收支明細手帳列表 -->
+      <div class="kawaii-card overflow-hidden">
+        <div class="p-5 sm:px-6 border-b-2 border-dashed border-strawberry/60 flex flex-col md:flex-row md:items-center justify-between gap-3 bg-cream-soft/60">
+          <div>
+            <h3 class="text-base font-black text-cocoa flex items-center gap-1.5">
+              <span>📒</span><span>每日收支明細手帳</span>
+            </h3>
+            <p class="text-xs font-medium text-cocoa-light">資料自動保存在瀏覽器中，隨手記錄好安心</p>
+          </div>
+
+          <!-- 篩選與搜尋列 -->
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="filter-tx-type" onchange="renderTrackerUI()"
+              class="kawaii-input px-3 py-1.5 rounded-xl border-2 border-strawberry/70 text-xs font-bold text-cocoa bg-white focus:outline-none">
+              <option value="all">🌈 全部收支</option>
+              <option value="expense">💸 僅看支出</option>
+              <option value="income">💰 僅看收入</option>
+            </select>
+
+            <select id="filter-tx-category" onchange="renderTrackerUI()"
+              class="kawaii-input px-3 py-1.5 rounded-xl border-2 border-strawberry/70 text-xs font-bold text-cocoa bg-white focus:outline-none">
+              <option value="all">🏷️ 全部分類</option>
+            </select>
+
+            <input type="text" id="filter-tx-search" oninput="renderTrackerUI()" placeholder="🔍 搜尋分類、細項或備註..."
+              class="kawaii-input px-3 py-1.5 rounded-xl border-2 border-strawberry/70 text-xs font-medium text-cocoa bg-white focus:outline-none focus:ring-2 focus:ring-strawberry-dark" />
+
+            <button type="button" onclick="confirmClearAllTransactions()"
+              class="jelly-btn px-3 py-1.5 rounded-xl bg-strawberry-light hover:bg-strawberry text-cocoa text-xs font-bold border border-strawberry-dark/40">
+              🗑️ 清空重置
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-strawberry-light/50 border-b-2 border-strawberry/50 text-xs font-black text-cocoa">
+              <tr>
+                <th class="py-3 px-4 sm:px-6">日期</th>
+                <th class="py-3 px-4">分類貼紙＆細分明細</th>
+                <th class="py-3 px-4">備註說明</th>
+                <th class="py-3 px-4 text-right">金額 (NT$)</th>
+                <th class="py-3 px-4 sm:px-6 text-right">管理</th>
+              </tr>
+            </thead>
+            <tbody id="tx-list-tbody" class="divide-y divide-dashed divide-strawberry/40 text-sm">
+              <!-- 由 JavaScript 動態渲染 -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- 拍立得相片放大燈箱 Modal -->
+  <div id="photo-lightbox-modal" onclick="closePhotoLightbox()"
+    class="hidden fixed inset-0 z-50 bg-cocoa-dark/80 backdrop-blur-xs flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="kawaii-card max-w-2xl w-full p-4 sm:p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <span id="lightbox-caption" class="text-sm font-black text-cocoa">📸 甜蜜回憶相片</span>
+        <button type="button" onclick="closePhotoLightbox()"
+          class="jelly-btn px-3 py-1 rounded-xl bg-strawberry-light text-cocoa text-xs font-black">
+          ✕ 關閉
+        </button>
+      </div>
+      <div class="rounded-2xl overflow-hidden bg-cream-soft flex items-center justify-center max-h-[72vh]">
+        <img id="lightbox-img" src="" alt="回憶相片放大檢視" class="max-h-[70vh] w-auto object-contain" />
+      </div>
+    </div>
+  </div>
+
+  <!-- 可愛確認對話框 (取代 confirm()) -->
+  <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-cocoa-dark/45 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="kawaii-card max-w-sm w-full p-6 space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-strawberry-light border-2 border-strawberry flex items-center justify-center text-xl shrink-0">
+          🥺
+        </div>
+        <div>
+          <h4 id="modal-title" class="text-base font-black text-cocoa">確認操作</h4>
+          <p id="modal-desc" class="text-xs font-medium text-cocoa-light mt-1">確定要執行這個動作嗎？</p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeCustomModal()"
+          class="jelly-btn px-4 py-2 rounded-xl text-xs font-bold text-cocoa bg-cream-soft border border-strawberry">
+          先不要
+        </button>
+        <button type="button" id="modal-confirm-btn"
+          class="jelly-btn px-4 py-2 rounded-xl text-xs font-bold bg-strawberry-dark text-white">
+          確定執行
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 可愛頁尾 -->
+  <footer class="bg-white/90 border-t-2 border-dashed border-strawberry py-4 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs font-medium text-cocoa-light gap-2">
+      <span>🏡 窩窩存錢手帳 — 試算數字僅供溫馨規劃參考，實際核貸條件以各銀行公告為準喔！</span>
+      <span>🐷 資料自動保存在您的瀏覽器中</span>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. 全域狀態與可愛分類貼紙定義 (支援雙層分類：主分類 -> 細分明細)
+    // =========================================================================
+    const STORAGE_KEY = 'kawaii_mortgage_expense_tracker_v2';
+    const CATEGORIES_STORAGE_KEY = 'kawaii_custom_categories_v1';
+
+    const PASTEL_SWATCHES = [
+      { color: '#FF7597', bg: '#FFE5EC', darkBg: '#4D2D37' },
+      { color: '#F3B63A', bg: '#FFF6D6', darkBg: '#4A3C22' },
+      { color: '#48B884', bg: '#E3F9EE', darkBg: '#234236' },
+      { color: '#4EA8DE', bg: '#E3F2FD', darkBg: '#223A4D' },
+      { color: '#8C7AE6', bg: '#F1EEFC', darkBg: '#38314D' },
+      { color: '#B565A7', bg: '#F8E8F5', darkBg: '#472B42' }
+    ];
+
+    const DEFAULT_CATEGORIES = {
+      expense: [
+        {
+          name: '🏠 房貸支出', color: '#FF7597', bg: '#FFE5EC', darkBg: '#4D2D37',
+          subs: ['每月房貸本息', '寬限期利息', '提前還本金', '火險地震險']
+        },
+        {
+          name: '🍱 餐飲美食', color: '#F3B63A', bg: '#FFF6D6', darkBg: '#4A3C22',
+          subs: ['早餐', '午餐', '晚餐', '下午茶/手搖飲', '聚餐宵夜', '買菜食材']
+        },
+        {
+          name: '🚇 交通通勤', color: '#4EA8DE', bg: '#E3F2FD', darkBg: '#223A4D',
+          subs: ['捷運/公車', '加油/充電', '停車費/ETC', '高鐵/火車', '計程車/Uber']
+        },
+        {
+          name: '🛍️ 購物娛樂', color: '#B565A7', bg: '#F8E8F5', darkBg: '#472B42',
+          subs: ['服飾美妝', '生活日用品', '3C家電', '電影遊戲', '旅遊住宿']
+        },
+        {
+          name: '💡 水電瓦斯', color: '#48B884', bg: '#E3F9EE', darkBg: '#234236',
+          subs: ['社區管理費', '電費', '水費', '天然氣/瓦斯', '網路/手機費']
+        },
+        {
+          name: '🏥 醫療保健', color: '#8C7AE6', bg: '#F1EEFC', darkBg: '#38314D',
+          subs: ['門診掛號', '藥品保健', '牙科檢查', '運動健身']
+        },
+        {
+          name: '🎁 其他支出', color: '#8E7880', bg: '#F5EFF1', darkBg: '#3D3236',
+          subs: ['紅包禮金', '稅金規費', '進修書籍', '臨時雜支']
+        }
+      ],
+      income: [
+        {
+          name: '💼 薪資收入', color: '#48B884', bg: '#E3F9EE', darkBg: '#234236',
+          subs: ['每月固定本薪', '加班費', '交通/伙食津貼']
+        },
+        {
+          name: '🧧 獎金津貼', color: '#FF7597', bg: '#FFE5EC', darkBg: '#4D2D37',
+          subs: ['年終獎金', '績效獎金', '三節禮金', '政府補助/退稅']
+        },
+        {
+          name: '📈 投資理財', color: '#4EA8DE', bg: '#E3F2FD', darkBg: '#223A4D',
+          subs: ['股息/ETF配息', '定存利息', '資本利得']
+        },
+        {
+          name: '✨ 副業兼職', color: '#F3B63A', bg: '#FFF6D6', darkBg: '#4A3C22',
+          subs: ['接案外快', '網拍二手', '演講稿費']
+        },
+        {
+          name: '🎀 其他收入', color: '#8C7AE6', bg: '#F1EEFC', darkBg: '#38314D',
+          subs: ['家人贊助', '中獎發票', '其他入帳']
+        }
+      ]
+    };
+
+    let CATEGORIES = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+
+    // 房貸試算狀態
+    let mortgageState = {
+      homePriceWan: 1500,    // 房屋總價 (萬)
+      ltv: 80,               // 貸款成數 (%)
+      loanAmountWan: 1200,   // 貸款總額 (萬)
+      annualRate: 3.0,       // 年利率 (%)
+      years: 30,             // 貸款年限 (年)
+      graceYears: 0,         // 寬限期 (年)
+      method: 'equal-pi'     // 'equal-pi' 本息平均 | 'equal-p' 本金平均
+    };
+
+    let latestAmortizationResult = null;
+    let mortgageChartInstance = null;
+    let mortgageChartMode = 'balance'; // 'balance' 剩餘本金曲線 | 'stacked' 每年本金vs利息
+    let isAmortizationExpanded = false; // 逐年表是否展開全部年份
+
+    // 收支記帳狀態
+    let transactions = [];
+    let currentTxType = 'expense';
+    let selectedCategoryName = '🏠 房貸支出';
+    let selectedSubcategoryName = '';
+    let selectedNewCatSwatchIdx = 0;
+    let donutChartMode = 'expense';
+    let donutDrilldownCategory = null;
+    let trackerDonutChartInstance = null;
+    let modalConfirmCallback = null;
+    let isDarkCocoaMode = false;
+
+    function loadCategoriesFromStorage() {
+      try {
+        const raw = localStorage.getItem(CATEGORIES_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.expense) && Array.isArray(parsed.income)) {
+            CATEGORIES = parsed;
+          }
+        }
+      } catch (e) {
+        CATEGORIES = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+      }
+    }
+
+    function saveCategoriesToStorage() {
+      try {
+        localStorage.setItem(CATEGORIES_STORAGE_KEY, JSON.stringify(CATEGORIES));
+      } catch (e) {
+        // 忽略儲存空間例外
+      }
+    }
+
+    // =========================================================================
+    // 2. 工具函式 (格式化、Q彈金幣愛心特效、Toast、Modal、主題切換)
+    // =========================================================================
+    function formatCurrency(num) {
+      return Math.round(num).toLocaleString('zh-TW');
+    }
+
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getCurrentMonthISO() {
+      return getTodayISO().slice(0, 7);
+    }
+
+    // 可愛金幣與愛心飄浮動畫
+    function triggerKawaiiSparkles(originEvent = null) {
+      const emojis = ['🪙', '💖', '✨', '🐷', '🌸'];
+      const baseX = originEvent && originEvent.clientX ? originEvent.clientX : window.innerWidth / 2;
+      const baseY = originEvent && originEvent.clientY ? originEvent.clientY : window.innerHeight / 2;
+
+      for (let i = 0; i < 6; i++) {
+        const el = document.createElement('span');
+        el.className = 'sparkle-particle';
+        el.textContent = emojis[i % emojis.length];
+        const offsetX = (Math.random() - 0.5) * 110;
+        const offsetY = (Math.random() - 0.5) * 30;
+        el.style.left = `${baseX + offsetX}px`;
+        el.style.top = `${baseY + offsetY}px`;
+        el.style.animationDelay = `${i * 0.06}s`;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1200);
+      }
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const styleClass = type === 'success'
+        ? 'bg-cocoa text-white border-2 border-strawberry'
+        : 'bg-strawberry-dark text-white border-2 border-white';
+      toast.className = `${styleClass} px-4 py-3 rounded-2xl shadow-lg text-sm font-bold flex items-center gap-2 transition-all duration-300 transform translate-y-2 opacity-0`;
+      toast.innerHTML = `<span>${type === 'success' ? '🌸' : '💦'}</span><span>${message}</span>`;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    function toggleThemeMode() {
+      isDarkCocoaMode = !isDarkCocoaMode;
+      document.body.classList.toggle('dark-cocoa', isDarkCocoaMode);
+      const icon = isDarkCocoaMode ? '☀️' : '🌙';
+      const label = isDarkCocoaMode ? '奶油日間' : '可可夜燈';
+      document.getElementById('theme-icon-mobile').textContent = icon;
+      document.getElementById('theme-icon-desktop').textContent = icon;
+      document.getElementById('theme-label-desktop').textContent = label;
+      renderCategoryPills(currentTxType, selectedCategoryName);
+      renderSubcategoryPills();
+      renderTrackerUI();
+    }
+
+    function openCustomModal(title, desc, onConfirm) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-desc').textContent = desc;
+      modalConfirmCallback = onConfirm;
+      document.getElementById('custom-modal').classList.remove('hidden');
+    }
+
+    function closeCustomModal() {
+      document.getElementById('custom-modal').classList.add('hidden');
+      modalConfirmCallback = null;
+    }
+
+    document.getElementById('modal-confirm-btn').addEventListener('click', () => {
+      if (typeof modalConfirmCallback === 'function') {
+        modalConfirmCallback();
+      }
+      closeCustomModal();
+    });
+
+    // =========================================================================
+    // 3. 可愛小豬吉祥物動態表情引擎
+    // =========================================================================
+    function updateMascotState(monthlyMortgage, totalIncome, mortgageExpenseInTracker) {
+      const box = document.getElementById('mascot-piggy-box');
+      const speechEl = document.getElementById('mascot-speech-text');
+      const badgeEl = document.getElementById('mascot-status-badge');
+
+      // 優先以記帳本中的真實房貸與收入計算比例；若無則以試算月付金推估
+      let ratio = 0;
+      if (totalIncome > 0 && mortgageExpenseInTracker > 0) {
+        ratio = (mortgageExpenseInTracker / totalIncome) * 100;
+        badgeEl.textContent = `本月房貸佔收入 ${ratio.toFixed(1)}% (試算月付 NT$ ${formatCurrency(monthlyMortgage)})`;
+      } else if (totalIncome > 0) {
+        ratio = (monthlyMortgage / totalIncome) * 100;
+        badgeEl.textContent = `若套用試算房貸，約佔本月收入 ${ratio.toFixed(1)}%`;
+      } else {
+        badgeEl.textContent = `目前試算月付金：NT$ ${formatCurrency(monthlyMortgage)}`;
+      }
+
+      let mood = 'happy'; // 'happy' | 'encourage' | 'alert'
+      if (totalIncome > 0) {
+        if (ratio <= 38) mood = 'happy';
+        else if (ratio <= 52) mood = 'encourage';
+        else mood = 'alert';
+      }
+
+      if (mood === 'happy') {
+        speechEl.textContent = '太棒了！存錢小能手 ✨ 房貸與生活開銷平衡得超好喔！';
+        box.innerHTML = `
+          <svg viewBox="0 0 64 64" class="w-10 h-10 mascot-float">
+            <circle cx="18" cy="18" r="7" fill="#FFB5C5" stroke="#5C4B51" stroke-width="2.5"/>
+            <circle cx="46" cy="18" r="7" fill="#FFB5C5" stroke="#5C4B51" stroke-width="2.5"/>
+            <circle cx="32" cy="34" r="21" fill="#FFD1DC" stroke="#5C4B51" stroke-width="2.5"/>
+            <rect x="27" y="15" width="10" height="3" rx="1.5" fill="#5C4B51"/>
+            <path d="M21 30 Q24 26 27 30" fill="none" stroke="#5C4B51" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M37 30 Q40 26 43 30" fill="none" stroke="#5C4B51" stroke-width="2.5" stroke-linecap="round"/>
+            <ellipse cx="32" cy="38" rx="7" ry="5" fill="#FF8FAB" stroke="#5C4B51" stroke-width="2"/>
+            <circle cx="29.5" cy="38" r="1.3" fill="#5C4B51"/>
+            <circle cx="34.5" cy="38" r="1.3" fill="#5C4B51"/>
+            <path d="M28 46 Q32 50 36 46" fill="none" stroke="#5C4B51" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>`;
+      } else if (mood === 'encourage') {
+        speechEl.textContent = '加油加油！記得控制外食與購物喔 🍙 一起努力存下預備金！';
+        box.innerHTML = `
+          <svg viewBox="0 0 64 64" class="w-10 h-10 mascot-float">
+            <circle cx="18" cy="18" r="7" fill="#FFB5C5" stroke="#5C4B51" stroke-width="2.5"/>
+            <circle cx="46" cy="18" r="7" fill="#FFB5C5" stroke="#5C4B51" stroke-width="2.5"/>
+            <circle cx="32" cy="34" r="21" fill="#FFEAA7" stroke="#5C4B51" stroke-width="2.5"/>
+            <circle cx="24" cy="30" r="2.3" fill="#5C4B51"/>
+            <circle cx="40" cy="30" r="2.3" fill="#5C4B51"/>
+            <ellipse cx="32" cy="38" rx="7" ry="5" fill="#FF8FAB" stroke="#5C4B51" stroke-width="2"/>
+            <circle cx="29.5" cy="38" r="1.3" fill="#5C4B51"/>
+            <circle cx="34.5" cy="38" r="1.3" fill="#5C4B51"/>
+            <path d="M29 47 L35 47" stroke="#5C4B51" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>`;
+      } else {
+        speechEl.textContent = '警報響起！房貸壓力有點大 💦 試著調整年限或增加副業收入吧！';
+        box.innerHTML = `
+          <svg viewBox="0 0 64 64" class="w-10 h-10 mascot-float">
+            <circle cx="18" cy="18" r="7" fill="#FFB5C5" stroke="#5C4B51" stroke-width="2.5"/>
+            <circle cx="46" cy="18" r="7" fill="#FFB5C5" stroke="#5C4B51" stroke-width="2.5"/>
+            <circle cx="32" cy="34" r="21" fill="#FFD1DC" stroke="#5C4B51" stroke-width="2.5"/>
+            <path d="M21 28 L27 32 M27 28 L21 32" stroke="#5C4B51" stroke-width="2.3" stroke-linecap="round"/>
+            <path d="M37 28 L43 32 M43 28 L37 32" stroke="#5C4B51" stroke-width="2.3" stroke-linecap="round"/>
+            <path d="M50 22 Q53 27 50 30 Q47 27 50 22 Z" fill="#4EA8DE"/>
+            <ellipse cx="32" cy="38" rx="7" ry="5" fill="#FF8FAB" stroke="#5C4B51" stroke-width="2"/>
+            <circle cx="29.5" cy="38" r="1.3" fill="#5C4B51"/>
+            <circle cx="34.5" cy="38" r="1.3" fill="#5C4B51"/>
+            <path d="M27 48 Q32 44 37 48" fill="none" stroke="#5C4B51" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>`;
+      }
+    }
+
+    // =========================================================================
+    // 4. 主分頁切換
+    // =========================================================================
+    function switchMainTab(tabName) {
+      const secTravel = document.getElementById('section-travel');
+      const secMortgage = document.getElementById('section-mortgage');
+      const secTracker = document.getElementById('section-tracker');
+      const btnTravel = document.getElementById('tab-btn-travel');
+      const btnMortgage = document.getElementById('tab-btn-mortgage');
+      const btnTracker = document.getElementById('tab-btn-tracker');
+
+      const activeClass = 'jelly-btn flex-1 md:flex-none flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-strawberry-dark text-white shadow-xs';
+      const inactiveClass = 'jelly-btn flex-1 md:flex-none flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-cocoa-light hover:text-cocoa';
+
+      secTravel.classList.add('hidden');
+      secMortgage.classList.add('hidden');
+      secTracker.classList.add('hidden');
+      btnTravel.className = inactiveClass;
+      btnMortgage.className = inactiveClass;
+      btnTracker.className = inactiveClass;
+
+      if (tabName === 'travel') {
+        secTravel.classList.remove('hidden');
+        btnTravel.className = activeClass;
+        renderTravelScrapbook();
+      } else if (tabName === 'mortgage') {
+        secMortgage.classList.remove('hidden');
+        btnMortgage.className = activeClass;
+      } else {
+        secTracker.classList.remove('hidden');
+        btnTracker.className = activeClass;
+        renderTrackerUI();
+      }
+    }
+
+    // =========================================================================
+    // 5. 功能一：可愛房貸試算機完整邏輯
+    // =========================================================================
+    function bindMortgageInputs() {
+      const homePriceInput = document.getElementById('input-home-price');
+      const homePriceSlider = document.getElementById('slider-home-price');
+      const ltvInput = document.getElementById('input-ltv');
+      const ltvSlider = document.getElementById('slider-ltv');
+      const loanInput = document.getElementById('input-loan-amount');
+      const loanSlider = document.getElementById('slider-loan-amount');
+      const rateInput = document.getElementById('input-rate');
+      const rateSlider = document.getElementById('slider-rate');
+      const yearsInput = document.getElementById('input-years');
+      const yearsSlider = document.getElementById('slider-years');
+      const graceInput = document.getElementById('input-grace');
+      const graceSlider = document.getElementById('slider-grace');
+
+      const onHomePriceChange = (val) => {
+        const price = Math.max(50, Number(val) || 0);
+        mortgageState.homePriceWan = price;
+        mortgageState.loanAmountWan = Math.round((price * mortgageState.ltv) / 100);
+        syncMortgageInputsUI();
+        calculateAndRenderMortgage();
+      };
+      homePriceInput.addEventListener('input', (e) => onHomePriceChange(e.target.value));
+      homePriceSlider.addEventListener('input', (e) => onHomePriceChange(e.target.value));
+
+      const onLtvChange = (val) => {
+        const ltv = Math.min(95, Math.max(10, Number(val) || 0));
+        mortgageState.ltv = ltv;
+        mortgageState.loanAmountWan = Math.round((mortgageState.homePriceWan * ltv) / 100);
+        syncMortgageInputsUI();
+        calculateAndRenderMortgage();
+      };
+      ltvInput.addEventListener('input', (e) => onLtvChange(e.target.value));
+      ltvSlider.addEventListener('input', (e) => onLtvChange(e.target.value));
+
+      const onLoanAmountChange = (val) => {
+        const loan = Math.max(10, Number(val) || 0);
+        mortgageState.loanAmountWan = loan;
+        if (mortgageState.homePriceWan > 0) {
+          mortgageState.ltv = Math.min(100, Math.round((loan / mortgageState.homePriceWan) * 100));
+        }
+        syncMortgageInputsUI();
+        calculateAndRenderMortgage();
+      };
+      loanInput.addEventListener('input', (e) => onLoanAmountChange(e.target.value));
+      loanSlider.addEventListener('input', (e) => onLoanAmountChange(e.target.value));
+
+      const onRateChange = (val) => {
+        mortgageState.annualRate = Math.max(0, Number(val) || 0);
+        syncMortgageInputsUI();
+        calculateAndRenderMortgage();
+      };
+      rateInput.addEventListener('input', (e) => onRateChange(e.target.value));
+      rateSlider.addEventListener('input', (e) => onRateChange(e.target.value));
+
+      const onYearsChange = (val) => {
+        const yrs = Math.min(40, Math.max(5, Number(val) || 5));
+        mortgageState.years = yrs;
+        if (mortgageState.graceYears >= yrs) {
+          mortgageState.graceYears = Math.max(0, yrs - 1);
+        }
+        syncMortgageInputsUI();
+        calculateAndRenderMortgage();
+      };
+      yearsInput.addEventListener('input', (e) => onYearsChange(e.target.value));
+      yearsSlider.addEventListener('input', (e) => onYearsChange(e.target.value));
+
+      const onGraceChange = (val) => {
+        const g = Math.min(mortgageState.years - 1, Math.max(0, Number(val) || 0));
+        mortgageState.graceYears = g;
+        syncMortgageInputsUI();
+        calculateAndRenderMortgage();
+      };
+      graceInput.addEventListener('input', (e) => onGraceChange(e.target.value));
+      graceSlider.addEventListener('input', (e) => onGraceChange(e.target.value));
+
+      document.querySelectorAll('input[name="repayment-method"]').forEach((radio) => {
+        radio.addEventListener('change', (e) => {
+          mortgageState.method = e.target.value;
+          calculateAndRenderMortgage();
+        });
+      });
+    }
+
+    function setLtvQuick(ltv) {
+      mortgageState.ltv = ltv;
+      mortgageState.loanAmountWan = Math.round((mortgageState.homePriceWan * ltv) / 100);
+      syncMortgageInputsUI();
+      calculateAndRenderMortgage();
+    }
+
+    function setRateQuick(rate) {
+      mortgageState.annualRate = rate;
+      syncMortgageInputsUI();
+      calculateAndRenderMortgage();
+    }
+
+    function setYearsQuick(years) {
+      mortgageState.years = years;
+      if (mortgageState.graceYears >= years) {
+        mortgageState.graceYears = Math.max(0, years - 1);
+      }
+      syncMortgageInputsUI();
+      calculateAndRenderMortgage();
+    }
+
+    function resetMortgageDefaults() {
+      mortgageState = {
+        homePriceWan: 1500,
+        ltv: 80,
+        loanAmountWan: 1200,
+        annualRate: 3.0,
+        years: 30,
+        graceYears: 0,
+        method: 'equal-pi'
+      };
+      document.querySelector('input[name="repayment-method"][value="equal-pi"]').checked = true;
+      syncMortgageInputsUI();
+      calculateAndRenderMortgage();
+      showToast('已恢復為「房價 1,500 萬、貸 8 成、利率 3%」首購預設值 🏡');
+    }
+
+    function syncMortgageInputsUI() {
+      document.getElementById('input-home-price').value = mortgageState.homePriceWan;
+      document.getElementById('slider-home-price').value = Math.min(5000, Math.max(300, mortgageState.homePriceWan));
+
+      document.getElementById('input-ltv').value = mortgageState.ltv;
+      document.getElementById('slider-ltv').value = Math.min(90, Math.max(50, mortgageState.ltv));
+
+      document.getElementById('input-loan-amount').value = mortgageState.loanAmountWan;
+      document.getElementById('slider-loan-amount').value = Math.min(4500, Math.max(150, mortgageState.loanAmountWan));
+
+      document.getElementById('input-rate').value = mortgageState.annualRate;
+      document.getElementById('slider-rate').value = Math.min(6.0, Math.max(1.0, mortgageState.annualRate));
+
+      document.getElementById('input-years').value = mortgageState.years;
+      document.getElementById('slider-years').value = Math.min(40, Math.max(10, mortgageState.years));
+
+      document.getElementById('input-grace').value = mortgageState.graceYears;
+      document.getElementById('slider-grace').value = mortgageState.graceYears;
+
+      const downWan = Math.max(0, mortgageState.homePriceWan - mortgageState.loanAmountWan);
+      const downPct = Math.max(0, 100 - mortgageState.ltv);
+      document.getElementById('label-down-pct').textContent = downPct;
+      document.getElementById('label-down-payment').textContent = `${downWan.toLocaleString()} 萬元`;
+    }
+
+    function computeAmortizationSchedule(state) {
+      const principal = state.loanAmountWan * 10000;
+      const monthlyRate = (state.annualRate / 100) / 12;
+      const totalMonths = state.years * 12;
+      const graceMonths = state.graceYears * 12;
+      const amortMonths = Math.max(1, totalMonths - graceMonths);
+
+      let balance = principal;
+      let totalInterestPaid = 0;
+      let totalPaid = 0;
+
+      const yearlyRows = [];
+      let graceMonthlyPayment = 0;
+      let postGraceFirstMonthly = 0;
+      let firstMonthPrincipal = 0;
+      let firstMonthInterest = 0;
+
+      let fixedAmortMonthly = 0;
+      if (state.method === 'equal-pi') {
+        if (monthlyRate === 0) {
+          fixedAmortMonthly = principal / amortMonths;
+        } else {
+          const factor = Math.pow(1 + monthlyRate, amortMonths);
+          fixedAmortMonthly = principal * ((monthlyRate * factor) / (factor - 1));
+        }
+      }
+
+      const fixedPrincipalMonthly = principal / amortMonths;
+
+      for (let yr = 1; yr <= state.years; yr++) {
+        let yrPaid = 0;
+        let yrPrincipal = 0;
+        let yrInterest = 0;
+
+        for (let m = 1; m <= 12; m++) {
+          const monthIdx = (yr - 1) * 12 + m;
+          const interestForMonth = balance * monthlyRate;
+          let principalForMonth = 0;
+          let paymentForMonth = 0;
+
+          if (monthIdx <= graceMonths) {
+            principalForMonth = 0;
+            paymentForMonth = interestForMonth;
+            if (monthIdx === 1) graceMonthlyPayment = paymentForMonth;
+          } else {
+            if (state.method === 'equal-pi') {
+              paymentForMonth = fixedAmortMonthly;
+              principalForMonth = paymentForMonth - interestForMonth;
+            } else {
+              principalForMonth = fixedPrincipalMonthly;
+              paymentForMonth = principalForMonth + interestForMonth;
+            }
+
+            if (principalForMonth > balance) {
+              principalForMonth = balance;
+              paymentForMonth = principalForMonth + interestForMonth;
+            }
+
+            if (monthIdx === graceMonths + 1) {
+              postGraceFirstMonthly = paymentForMonth;
+            }
+          }
+
+          if (monthIdx === 1) {
+            firstMonthPrincipal = principalForMonth;
+            firstMonthInterest = interestForMonth;
+          }
+
+          balance = Math.max(0, balance - principalForMonth);
+          yrPaid += paymentForMonth;
+          yrPrincipal += principalForMonth;
+          yrInterest += interestForMonth;
+          totalInterestPaid += interestForMonth;
+          totalPaid += paymentForMonth;
+        }
+
+        yearlyRows.push({
+          year: yr,
+          isGrace: yr <= state.graceYears,
+          avgMonthlyPayment: yrPaid / 12,
+          avgMonthlyPrincipal: yrPrincipal / 12,
+          avgMonthlyInterest: yrInterest / 12,
+          yearlyPrincipal: yrPrincipal,
+          yearlyInterest: yrInterest,
+          endingBalance: balance
+        });
+      }
+
+      return {
+        principal,
+        downPayment: Math.max(0, (state.homePriceWan - state.loanAmountWan) * 10000),
+        totalInterestPaid,
+        totalPaid,
+        graceMonthlyPayment,
+        postGraceFirstMonthly,
+        firstMonthPrincipal,
+        firstMonthInterest,
+        yearlyRows
+      };
+    }
+
+    function getCurrentReferenceMonthlyMortgage() {
+      if (!latestAmortizationResult) return 50592;
+      return Math.round(
+        mortgageState.graceYears > 0
+          ? latestAmortizationResult.graceMonthlyPayment
+          : latestAmortizationResult.postGraceFirstMonthly
+      );
+    }
+
+    function calculateAndRenderMortgage() {
+      const res = computeAmortizationSchedule(mortgageState);
+      latestAmortizationResult = res;
+
+      const monthlyTitleEl = document.getElementById('kpi-monthly-title');
+      const monthlyPayEl = document.getElementById('kpi-monthly-payment');
+      const monthlySubEl = document.getElementById('kpi-monthly-sub');
+      const loanBadgeEl = document.getElementById('kpi-loan-principal-badge');
+
+      loanBadgeEl.textContent = `貸款總額：${mortgageState.loanAmountWan.toLocaleString()} 萬元 (${mortgageState.ltv}%)`;
+
+      if (mortgageState.graceYears > 0) {
+        monthlyTitleEl.textContent = `寬限期內月付金 (前 ${mortgageState.graceYears} 年只繳息)`;
+        monthlyPayEl.textContent = formatCurrency(res.graceMonthlyPayment);
+        monthlySubEl.textContent = `寬限期後第 ${mortgageState.graceYears + 1} 年起月付約 ${formatCurrency(res.postGraceFirstMonthly)} 元`;
+      } else if (mortgageState.method === 'equal-pi') {
+        monthlyTitleEl.textContent = '每月應繳金額 (本息平均攤還)';
+        monthlyPayEl.textContent = formatCurrency(res.postGraceFirstMonthly);
+        monthlySubEl.textContent = `首月本金 ${formatCurrency(res.firstMonthPrincipal)} 元 ＋ 利息 ${formatCurrency(res.firstMonthInterest)} 元`;
+      } else {
+        monthlyTitleEl.textContent = '首月應繳金額 (本金平均攤還)';
+        monthlyPayEl.textContent = formatCurrency(res.postGraceFirstMonthly);
+        const lastYrMonthly = res.yearlyRows[res.yearlyRows.length - 1].avgMonthlyPayment;
+        monthlySubEl.textContent = `逐月遞減，最後一年月付約 ${formatCurrency(lastYrMonthly)} 元`;
+      }
+
+      document.getElementById('kpi-down-pct-pill').textContent = `自備 ${Math.max(0, 100 - mortgageState.ltv)}%`;
+      document.getElementById('kpi-down-payment').textContent = formatCurrency(res.downPayment);
+      document.getElementById('kpi-down-sub').textContent = `房屋總價 ${mortgageState.homePriceWan.toLocaleString()} 萬 − 貸款 ${mortgageState.loanAmountWan.toLocaleString()} 萬`;
+
+      document.getElementById('kpi-total-interest').textContent = formatCurrency(res.totalInterestPaid);
+      const interestRatio = res.principal > 0 ? ((res.totalInterestPaid / res.principal) * 100).toFixed(1) : '0.0';
+      document.getElementById('kpi-interest-ratio-pill').textContent = `佔本金 ${interestRatio}%`;
+      document.getElementById('kpi-interest-sub').textContent = `年利率 ${mortgageState.annualRate}% × ${mortgageState.years} 年累積利息`;
+
+      document.getElementById('kpi-total-payment').textContent = formatCurrency(res.totalPaid);
+      const refMonthly = getCurrentReferenceMonthlyMortgage();
+      const minIncomeWan = ((refMonthly * 1.7) / 10000).toFixed(1);
+      const safeIncomeWan = ((refMonthly * 2.2) / 10000).toFixed(1);
+      document.getElementById('kpi-suggested-income').textContent = `建議家庭月收入：${minIncomeWan} 萬 ～ ${safeIncomeWan} 萬元以上`;
+
+      // 更新記帳快捷提示金額
+      const quickHint = document.getElementById('quick-mortgage-hint');
+      if (quickHint) quickHint.textContent = formatCurrency(refMonthly);
+
+      // 渲染逐年還款明細表
+      renderAmortizationTable(res);
+
+      // 渲染可愛圖表
+      renderMortgageChart(res);
+
+      // 同步更新吉祥物狀態
+      refreshMascotFromCurrentData();
+    }
+
+    function toggleExpandAllYears() {
+      isAmortizationExpanded = !isAmortizationExpanded;
+      if (latestAmortizationResult) {
+        renderAmortizationTable(latestAmortizationResult);
+      }
+    }
+
+    function renderAmortizationTable(res) {
+      document.getElementById('table-total-years').textContent = mortgageState.years;
+      const toggleBtn = document.getElementById('btn-toggle-years');
+      const toggleText = document.getElementById('toggle-years-text');
+      const toggleIcon = document.getElementById('toggle-years-icon');
+
+      if (mortgageState.years <= 10) {
+        toggleBtn.classList.add('hidden');
+      } else {
+        toggleBtn.classList.remove('hidden');
+        toggleText.textContent = isAmortizationExpanded
+          ? '收合為前 10 年精簡檢視'
+          : `展開全部 ${mortgageState.years} 年明細`;
+        toggleIcon.textContent = isAmortizationExpanded ? '🔼' : '🔽';
+      }
+
+      const displayRows = isAmortizationExpanded ? res.yearlyRows : res.yearlyRows.slice(0, 10);
+      const tbody = document.getElementById('amortization-tbody');
+
+      let html = displayRows.map((row) => {
+        const totalMonthly = row.avgMonthlyPrincipal + row.avgMonthlyInterest;
+        const pPct = totalMonthly > 0 ? Math.round((row.avgMonthlyPrincipal / totalMonthly) * 100) : 0;
+        const iPct = 100 - pPct;
+        const graceBadge = row.isGrace
+          ? `<span class="ml-1.5 px-2 py-0.5 text-[10px] font-black rounded-full bg-pudding text-cocoa">寬限期</span>`
+          : '';
+
+        return `
+          <tr class="hover:bg-strawberry-light/25 transition">
+            <td class="py-3 px-4 sm:px-6 font-black text-cocoa whitespace-nowrap">
+              第 ${row.year} 年${graceBadge}
+            </td>
+            <td class="py-3 px-4 text-right font-black text-cocoa whitespace-nowrap">
+              ${formatCurrency(row.avgMonthlyPayment)} 元
+            </td>
+            <td class="py-3 px-4 text-right font-bold text-mint-dark whitespace-nowrap">
+              ${formatCurrency(row.avgMonthlyPrincipal)} 元
+            </td>
+            <td class="py-3 px-4 text-right font-bold text-amber-600 whitespace-nowrap">
+              ${formatCurrency(row.avgMonthlyInterest)} 元
+            </td>
+            <td class="py-3 px-4 hidden md:table-cell">
+              <div class="flex items-center justify-end gap-2">
+                <span class="text-[11px] font-bold text-cocoa-light w-16 text-right">${pPct}% / ${iPct}%</span>
+                <div class="w-24 h-2.5 bg-pudding rounded-full overflow-hidden flex border border-pudding-dark/30">
+                  <div class="bg-mint-dark h-full" style="width: ${pPct}%"></div>
+                </div>
+              </div>
+            </td>
+            <td class="py-3 px-4 sm:px-6 text-right font-bold text-cocoa-light whitespace-nowrap">
+              ${formatCurrency(row.endingBalance)} 元
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      if (!isAmortizationExpanded && res.yearlyRows.length > 10) {
+        const lastRow = res.yearlyRows[res.yearlyRows.length - 1];
+        html += `
+          <tr class="bg-cream-soft/80">
+            <td colspan="6" class="py-3 px-4 text-center text-xs font-bold text-cocoa-light">
+              ⋯⋯ 尚有第 11 年至第 ${mortgageState.years} 年（第 ${lastRow.year} 年底剩餘本金 ${formatCurrency(lastRow.endingBalance)} 元），點擊上方「展開全部 ${mortgageState.years} 年明細」即可檢視完整年度 ⋯⋯
+            </td>
+          </tr>
+        `;
+      }
+
+      tbody.innerHTML = html;
+    }
+
+    function setMortgageChartMode(mode) {
+      mortgageChartMode = mode;
+      const btnBal = document.getElementById('mchart-mode-balance');
+      const btnStk = document.getElementById('mchart-mode-stacked');
+      const descEl = document.getElementById('mortgage-chart-desc');
+
+      if (mode === 'balance') {
+        btnBal.className = 'jelly-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-strawberry-dark text-white shadow-xs';
+        btnStk.className = 'jelly-btn px-3 py-1.5 rounded-xl text-xs font-bold text-cocoa-light hover:text-cocoa';
+        descEl.textContent = '觀察剩餘貸款本金每年慢慢變少的療癒曲線 ✨';
+      } else {
+        btnStk.className = 'jelly-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-strawberry-dark text-white shadow-xs';
+        btnBal.className = 'jelly-btn px-3 py-1.5 rounded-xl text-xs font-bold text-cocoa-light hover:text-cocoa';
+        descEl.textContent = '比較每年「償還本金 (薄荷綠)」與「支付利息 (布丁黃)」的比例變化 🍰';
+      }
+
+      if (latestAmortizationResult) {
+        renderMortgageChart(latestAmortizationResult);
+      }
+    }
+
+    function renderMortgageChart(res) {
+      const ctx = document.getElementById('mortgage-chart').getContext('2d');
+      const labels = res.yearlyRows.map((r) => `第${r.year}年`);
+      const balanceData = res.yearlyRows.map((r) => Math.round(r.endingBalance / 10000));
+      const yearlyPrincipalData = res.yearlyRows.map((r) => Math.round(r.yearlyPrincipal / 10000));
+      const yearlyInterestData = res.yearlyRows.map((r) => Math.round(r.yearlyInterest / 10000));
+
+      if (mortgageChartInstance) {
+        mortgageChartInstance.destroy();
+      }
+
+      if (mortgageChartMode === 'balance') {
+        mortgageChartInstance = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [
+              {
+                label: '年底剩餘本金 (萬元)',
+                data: balanceData,
+                borderColor: '#FF7597',
+                backgroundColor: 'rgba(255, 181, 197, 0.32)',
+                borderWidth: 3.5,
+                pointBackgroundColor: '#FFFFFF',
+                pointBorderColor: '#FF7597',
+                pointBorderWidth: 2,
+                pointRadius: 3,
+                pointHoverRadius: 6,
+                fill: true,
+                tension: 0.35
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: {
+                display: true,
+                labels: { font: { family: '"Zen Maru Gothic"', weight: 'bold' }, color: '#5C4B51' }
+              },
+              tooltip: {
+                callbacks: {
+                  label: (c) => ` 剩餘本金：${c.parsed.y.toLocaleString()} 萬元`
+                }
+              }
+            },
+            scales: {
+              x: { grid: { display: false }, ticks: { maxTicksLimit: 10, color: '#8E7880' } },
+              y: {
+                title: { display: true, text: '剩餘本金 (萬元)', color: '#8E7880' },
+                grid: { color: '#F6E6EA' },
+                ticks: { color: '#8E7880' }
+              }
+            }
+          }
+        });
+      } else {
+        mortgageChartInstance = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [
+              {
+                label: '年還本金 (萬元)',
+                data: yearlyPrincipalData,
+                backgroundColor: '#6BCB77',
+                borderRadius: 6
+              },
+              {
+                label: '年繳利息 (萬元)',
+                data: yearlyInterestData,
+                backgroundColor: '#FFD166',
+                borderRadius: 6
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: {
+                display: true,
+                labels: { font: { family: '"Zen Maru Gothic"', weight: 'bold' }, color: '#5C4B51' }
+              },
+              tooltip: {
+                callbacks: {
+                  label: (c) => ` ${c.dataset.label}：${c.parsed.y.toLocaleString()} 萬元`
+                }
+              }
+            },
+            scales: {
+              x: { stacked: true, grid: { display: false }, ticks: { maxTicksLimit: 10, color: '#8E7880' } },
+              y: {
+                stacked: true,
+                title: { display: true, text: '年繳金額 (萬元)', color: '#8E7880' },
+                grid: { color: '#F6E6EA' },
+                ticks: { color: '#8E7880' }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    function exportAmortizationCSV() {
+      if (!latestAmortizationResult) return;
+      const headers = ['年度,每月應繳金額(元),平均月還本金(元),平均月繳利息(元),年底剩餘本金(元)'];
+      const lines = latestAmortizationResult.yearlyRows.map((r) =>
+        `第${r.year}年,${Math.round(r.avgMonthlyPayment)},${Math.round(r.avgMonthlyPrincipal)},${Math.round(r.avgMonthlyInterest)},${Math.round(r.endingBalance)}`
+      );
+      const csvContent = '\uFEFF' + headers.concat(lines).join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `可愛房貸試算明細_${mortgageState.loanAmountWan}萬_${mortgageState.years}年.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('已匯出房貸試算 CSV 檔案 📊');
+    }
+
+    function syncMortgageToExpense(evt = null) {
+      const amount = getCurrentReferenceMonthlyMortgage();
+      const newTx = {
+        id: 'tx_' + Date.now(),
+        type: 'expense',
+        amount: amount,
+        category: '🏠 房貸支出',
+        subcategory: mortgageState.graceYears > 0 ? '寬限期利息' : '每月房貸本息',
+        date: getTodayISO(),
+        note: `每月房貸 (${mortgageState.loanAmountWan}萬/${mortgageState.years}年/利率${mortgageState.annualRate}%)`
+      };
+
+      transactions.unshift(newTx);
+      saveTransactionsToStorage();
+      updateNavBadge();
+      triggerKawaiiSparkles(evt);
+      showToast(`已把「🏠 房貸支出 NT$ ${formatCurrency(amount)}」貼進記帳本囉！`);
+      switchMainTab('tracker');
+    }
+
+    // =========================================================================
+    // 6. 功能二：可愛日常收支記帳本完整邏輯
+    // =========================================================================
+    function loadTransactionsFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          transactions = JSON.parse(raw);
+        } else {
+          const today = getTodayISO();
+          const ym = getCurrentMonthISO();
+          transactions = [
+            { id: 'tx_init_1', type: 'income', amount: 95000, category: '💼 薪資收入', subcategory: '每月固定本薪', date: `${ym}-05`, note: '家庭每月薪資入帳' },
+            { id: 'tx_init_2', type: 'expense', amount: 50592, category: '🏠 房貸支出', subcategory: '每月房貸本息', date: today, note: '首購夢想小窩月付金 (1200萬/3%)' },
+            { id: 'tx_init_3', type: 'expense', amount: 8500, category: '🍱 餐飲美食', subcategory: '晚餐', date: today, note: '平日外食晚餐與聚餐' },
+            { id: 'tx_init_4', type: 'expense', amount: 3300, category: '🍱 餐飲美食', subcategory: '下午茶/手搖飲', date: today, note: '咖啡廳與手搖飲小確幸' },
+            { id: 'tx_init_5', type: 'expense', amount: 2800, category: '💡 水電瓦斯', subcategory: '社區管理費', date: today, note: '社區管理費與水電分攤' }
+          ];
+          saveTransactionsToStorage();
+        }
+      } catch (e) {
+        transactions = [];
+      }
+      updateNavBadge();
+    }
+
+    function saveTransactionsToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
+      } catch (e) {
+        showToast('儲存失敗，請確認瀏覽器儲存空間', 'error');
+      }
+    }
+
+    function updateNavBadge() {
+      document.getElementById('nav-tx-badge').textContent = transactions.length;
+    }
+
+    function setTransactionType(type) {
+      currentTxType = type;
+      const btnExp = document.getElementById('tx-type-expense');
+      const btnInc = document.getElementById('tx-type-income');
+
+      if (type === 'expense') {
+        btnExp.className = 'jelly-btn py-2 rounded-xl text-sm font-black bg-strawberry-dark text-white shadow-xs';
+        btnInc.className = 'jelly-btn py-2 rounded-xl text-sm font-black text-cocoa-light hover:text-cocoa';
+      } else {
+        btnInc.className = 'jelly-btn py-2 rounded-xl text-sm font-black bg-mint-dark text-white shadow-xs';
+        btnExp.className = 'jelly-btn py-2 rounded-xl text-sm font-black text-cocoa-light hover:text-cocoa';
+      }
+
+      const defaultCat = (CATEGORIES[type][0] || {}).name;
+      selectedSubcategoryName = '';
+      renderCategoryPills(type, defaultCat);
+    }
+
+    function toggleAddCategoryBox(forceState = null) {
+      const drawer = document.getElementById('add-category-drawer');
+      const willOpen = forceState !== null ? forceState : drawer.classList.contains('hidden');
+      drawer.classList.toggle('hidden', !willOpen);
+      if (willOpen) {
+        renderNewCategoryColorSwatches();
+        document.getElementById('new-cat-name').focus();
+      }
+    }
+
+    function renderNewCategoryColorSwatches() {
+      const container = document.getElementById('new-cat-color-swatches');
+      container.innerHTML = PASTEL_SWATCHES.map((sw, idx) => {
+        const ring = idx === selectedNewCatSwatchIdx ? 'ring-2 ring-offset-1 ring-cocoa scale-110' : 'opacity-80';
+        return `<button type="button" onclick="selectedNewCatSwatchIdx=${idx};renderNewCategoryColorSwatches();"
+          style="background-color:${sw.color}"
+          class="w-5 h-5 rounded-full transition ${ring}"></button>`;
+      }).join('');
+    }
+
+    function handleCreateCustomCategory() {
+      const emoji = (document.getElementById('new-cat-emoji').value || '🌸').trim();
+      const rawName = (document.getElementById('new-cat-name').value || '').trim();
+      if (!rawName) {
+        showToast('請輸入新分類貼紙名稱喔！', 'error');
+        return;
+      }
+      const fullName = `${emoji} ${rawName}`;
+      const exists = CATEGORIES[currentTxType].some((c) => c.name === fullName);
+      if (exists) {
+        showToast('這個分類貼紙已經存在囉！', 'error');
+        return;
+      }
+      const swatch = PASTEL_SWATCHES[selectedNewCatSwatchIdx] || PASTEL_SWATCHES[0];
+      CATEGORIES[currentTxType].push({
+        name: fullName,
+        color: swatch.color,
+        bg: swatch.bg,
+        darkBg: swatch.darkBg,
+        custom: true,
+        subs: ['一般明細']
+      });
+      saveCategoriesToStorage();
+      populateFilterCategoryDropdown();
+      document.getElementById('new-cat-name').value = '';
+      toggleAddCategoryBox(false);
+      selectedSubcategoryName = '';
+      renderCategoryPills(currentTxType, fullName);
+      triggerKawaiiSparkles();
+      showToast(`已新增可愛分類貼紙「${fullName}」✨`);
+    }
+
+    function deleteCustomCategory(catName, event) {
+      event.stopPropagation();
+      openCustomModal('移除自訂分類貼紙', `確定要刪除「${catName}」貼紙嗎？（既有帳務紀錄仍會保留）`, () => {
+        CATEGORIES[currentTxType] = CATEGORIES[currentTxType].filter((c) => c.name !== catName);
+        saveCategoriesToStorage();
+        populateFilterCategoryDropdown();
+        const fallback = (CATEGORIES[currentTxType][0] || {}).name || '';
+        renderCategoryPills(currentTxType, fallback);
+        showToast(`已移除「${catName}」貼紙`);
+      });
+    }
+
+    function renderCategoryPills(type, activeName) {
+      selectedCategoryName = activeName;
+      document.getElementById('tx-category').value = activeName;
+      const container = document.getElementById('tx-category-pills');
+      const list = CATEGORIES[type] || [];
+
+      container.innerHTML = list.map((cat) => {
+        const isSelected = cat.name === activeName;
+        const activeBg = isDarkCocoaMode ? (cat.darkBg || '#45343A') : cat.bg;
+        const inactiveBg = isDarkCocoaMode ? '#291F22' : '#FFFDF7';
+        const inactiveBorder = isDarkCocoaMode ? '#59454D' : '#F3D8DF';
+        const textColor = isDarkCocoaMode ? '#FFF7F2' : '#5C4B51';
+        const borderStyle = isSelected
+          ? `border-color: ${cat.color}; background-color: ${activeBg}; color: ${textColor}; box-shadow: 0 3px 0 ${cat.color}66;`
+          : `border-color: ${inactiveBorder}; background-color: ${inactiveBg}; color: ${textColor};`;
+        const delBtn = cat.custom
+          ? `<span onclick="deleteCustomCategory('${cat.name.replace(/'/g, "\\'")}', event)" title="刪除此自訂分類" class="ml-1 text-[10px] opacity-65 hover:opacity-100">✕</span>`
+          : '';
+        return `
+          <button type="button" onclick="selectCategoryPill('${cat.name.replace(/'/g, "\\'")}')"
+            style="${borderStyle}"
+            class="jelly-btn px-2.5 py-2 rounded-xl border-2 text-xs font-bold text-left flex items-center justify-between gap-1">
+            <span class="truncate">${cat.name}</span>
+            ${delBtn}
+          </button>
+        `;
+      }).join('');
+
+      renderSubcategoryPills();
+    }
+
+    function selectCategoryPill(name) {
+      selectedSubcategoryName = '';
+      renderCategoryPills(currentTxType, name);
+    }
+
+    function toggleAddSubcategoryInput() {
+      const row = document.getElementById('add-subcat-row');
+      row.classList.toggle('hidden');
+      if (!row.classList.contains('hidden')) {
+        document.getElementById('new-subcat-name').focus();
+      }
+    }
+
+    function handleAddSubcategory() {
+      const input = document.getElementById('new-subcat-name');
+      const val = input.value.trim();
+      if (!val) {
+        showToast('請輸入細分明細名稱喔！', 'error');
+        return;
+      }
+      const catObj = (CATEGORIES[currentTxType] || []).find((c) => c.name === selectedCategoryName);
+      if (!catObj) return;
+      if (!Array.isArray(catObj.subs)) catObj.subs = [];
+      if (catObj.subs.includes(val)) {
+        showToast('這個細分明細已經有了喔！', 'error');
+        return;
+      }
+      catObj.subs.push(val);
+      saveCategoriesToStorage();
+      input.value = '';
+      document.getElementById('add-subcat-row').classList.add('hidden');
+      selectSubcategoryPill(val);
+      showToast(`已新增細分明細「${val}」🏷️`);
+    }
+
+    function deleteSubcategory(subName, event) {
+      event.stopPropagation();
+      const catObj = (CATEGORIES[currentTxType] || []).find((c) => c.name === selectedCategoryName);
+      if (!catObj || !Array.isArray(catObj.subs)) return;
+      catObj.subs = catObj.subs.filter((s) => s !== subName);
+      if (selectedSubcategoryName === subName) {
+        selectedSubcategoryName = '';
+        document.getElementById('tx-subcategory').value = '';
+      }
+      saveCategoriesToStorage();
+      renderSubcategoryPills();
+    }
+
+    function renderSubcategoryPills() {
+      const catObj = (CATEGORIES[currentTxType] || []).find((c) => c.name === selectedCategoryName);
+      const cleanParent = selectedCategoryName.replace(/^[^\u4e00-\u9fa5a-zA-Z0-9]+/, '').trim();
+      document.getElementById('subcat-parent-title').textContent = cleanParent || selectedCategoryName;
+
+      const container = document.getElementById('tx-subcategory-pills');
+      const subs = (catObj && Array.isArray(catObj.subs)) ? catObj.subs : [];
+      document.getElementById('tx-subcategory').value = selectedSubcategoryName;
+
+      if (subs.length === 0) {
+        container.innerHTML = `<span class="text-[11px] text-cocoa-light">尚無細分項目，點右上角「＋ 新增細項」建立吧！</span>`;
+        return;
+      }
+
+      container.innerHTML = subs.map((sub) => {
+        const isSel = selectedSubcategoryName === sub;
+        const activeClass = isSel
+          ? 'bg-strawberry-dark text-white border-strawberry-dark shadow-xs'
+          : 'bg-white text-cocoa border-strawberry/60 hover:border-strawberry-dark';
+        return `
+          <button type="button" onclick="selectSubcategoryPill('${sub.replace(/'/g, "\\'")}')"
+            class="jelly-btn px-2.5 py-1 rounded-full border text-[11px] font-bold inline-flex items-center gap-1 ${activeClass}">
+            <span>${isSel ? '✓ ' : ''}${sub}</span>
+            <span onclick="deleteSubcategory('${sub.replace(/'/g, "\\'")}', event)" title="移除此細項" class="opacity-60 hover:opacity-100 text-[10px] ml-0.5">×</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectSubcategoryPill(subName) {
+      selectedSubcategoryName = selectedSubcategoryName === subName ? '' : subName;
+      document.getElementById('tx-subcategory').value = selectedSubcategoryName;
+      const noteEl = document.getElementById('tx-note');
+      if (selectedSubcategoryName && !noteEl.value.trim()) {
+        noteEl.placeholder = `預設備註：${selectedSubcategoryName}`;
+      }
+      renderSubcategoryPills();
+    }
+
+    function fillMortgageAmountToForm() {
+      setTransactionType('expense');
+      selectCategoryPill('🏠 房貸支出');
+      selectSubcategoryPill(mortgageState.graceYears > 0 ? '寬限期利息' : '每月房貸本息');
+      const amount = getCurrentReferenceMonthlyMortgage();
+      document.getElementById('tx-amount').value = amount;
+      const noteEl = document.getElementById('tx-note');
+      if (!noteEl.value.trim()) {
+        noteEl.value = `每月房貸 (${mortgageState.loanAmountWan}萬/${mortgageState.annualRate}%)`;
+      }
+      showToast(`已帶入試算房貸 NT$ ${formatCurrency(amount)} 🏠`);
+    }
+
+    function populateFilterCategoryDropdown() {
+      const select = document.getElementById('filter-tx-category');
+      const allCats = [...CATEGORIES.expense, ...CATEGORIES.income];
+      select.innerHTML = `<option value="all">🏷️ 全部分類</option>` +
+        allCats.map((c) => `<option value="${c.name}">${c.name}</option>`).join('');
+    }
+
+    function handleTransactionSubmit(e) {
+      e.preventDefault();
+      const editId = document.getElementById('tx-edit-id').value;
+      const amount = Number(document.getElementById('tx-amount').value);
+      const category = document.getElementById('tx-category').value;
+      const subcategory = document.getElementById('tx-subcategory').value || '';
+      const date = document.getElementById('tx-date').value;
+      const cleanCatLabel = category.replace(/^[^\u4e00-\u9fa5a-zA-Z0-9]+/, '').trim();
+      const note = document.getElementById('tx-note').value.trim() || subcategory || cleanCatLabel;
+
+      if (!amount || amount <= 0) {
+        showToast('請輸入大於 0 的金額喔！', 'error');
+        return;
+      }
+
+      if (editId) {
+        const idx = transactions.findIndex((t) => t.id === editId);
+        if (idx !== -1) {
+          transactions[idx] = { id: editId, type: currentTxType, amount, category, subcategory, date, note };
+          showToast('已更新這筆可愛紀錄 ✨');
+        }
+        cancelEditTransaction();
+      } else {
+        const newTx = {
+          id: 'tx_' + Date.now(),
+          type: currentTxType,
+          amount,
+          category,
+          subcategory,
+          date,
+          note
+        };
+        transactions.unshift(newTx);
+        triggerKawaiiSparkles();
+        const subTag = subcategory ? ` · ${subcategory}` : '';
+        showToast(`已記下「${category}${subTag}」NT$ ${formatCurrency(amount)}！`);
+        document.getElementById('tx-amount').value = '';
+        document.getElementById('tx-note').value = '';
+      }
+
+      saveTransactionsToStorage();
+      updateNavBadge();
+      renderTrackerUI();
+    }
+
+    function editTransaction(id) {
+      const tx = transactions.find((t) => t.id === id);
+      if (!tx) return;
+
+      document.getElementById('tx-edit-id').value = tx.id;
+      document.getElementById('tx-form-title').textContent = '修改這筆帳務';
+      document.getElementById('tx-submit-btn').innerHTML = `<span>💾</span><span>儲存修改內容</span>`;
+      document.getElementById('btn-cancel-edit').classList.remove('hidden');
+
+      setTransactionType(tx.type);
+      selectedSubcategoryName = tx.subcategory || '';
+      renderCategoryPills(tx.type, tx.category);
+      document.getElementById('tx-amount').value = tx.amount;
+      document.getElementById('tx-date').value = tx.date;
+      document.getElementById('tx-note').value = tx.note;
+
+      document.getElementById('tx-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function cancelEditTransaction() {
+      document.getElementById('tx-edit-id').value = '';
+      document.getElementById('tx-form-title').textContent = '寫一筆可愛帳務';
+      document.getElementById('tx-submit-btn').innerHTML = `<span>💖</span><span>貼進我的記帳本！</span>`;
+      document.getElementById('btn-cancel-edit').classList.add('hidden');
+      document.getElementById('tx-amount').value = '';
+      document.getElementById('tx-note').value = '';
+      document.getElementById('tx-date').value = getTodayISO();
+      selectedSubcategoryName = '';
+      renderSubcategoryPills();
+    }
+
+    function deleteTransaction(id) {
+      openCustomModal('刪除這筆紀錄', '確定要把這筆收支從手帳中撕掉嗎？', () => {
+        transactions = transactions.filter((t) => t.id !== id);
+        saveTransactionsToStorage();
+        updateNavBadge();
+        renderTrackerUI();
+        showToast('已刪除該筆紀錄');
+      });
+    }
+
+    function confirmClearAllTransactions() {
+      if (transactions.length === 0) return;
+      openCustomModal('清空全部帳本資料', '確定要清空所有記帳資料嗎？建議先匯出 JSON 備份喔！', () => {
+        transactions = [];
+        saveTransactionsToStorage();
+        updateNavBadge();
+        renderTrackerUI();
+        showToast('已清空所有收支紀錄');
+      });
+    }
+
+    function setFilterAllMonths() {
+      document.getElementById('filter-month').value = '';
+      renderTrackerUI();
+    }
+
+    function setDonutChartMode(mode) {
+      donutChartMode = mode;
+      donutDrilldownCategory = null;
+      const btnExp = document.getElementById('chart-mode-expense');
+      const btnInc = document.getElementById('chart-mode-income');
+      if (mode === 'expense') {
+        btnExp.className = 'jelly-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-strawberry-dark text-white shadow-xs';
+        btnInc.className = 'jelly-btn px-3 py-1.5 rounded-xl text-xs font-bold text-cocoa-light hover:text-cocoa';
+      } else {
+        btnInc.className = 'jelly-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-mint-dark text-white shadow-xs';
+        btnExp.className = 'jelly-btn px-3 py-1.5 rounded-xl text-xs font-bold text-cocoa-light hover:text-cocoa';
+      }
+      renderTrackerUI();
+    }
+
+    function drilldownDonutCategory(catName) {
+      donutDrilldownCategory = catName;
+      renderTrackerUI();
+    }
+
+    function resetDonutDrilldown() {
+      donutDrilldownCategory = null;
+      renderTrackerUI();
+    }
+
+    function getCategoryMeta(type, name) {
+      const found = (CATEGORIES[type] || []).find((c) => c.name === name);
+      return found || { name, color: '#8E7880', bg: '#F5EFF1', darkBg: '#3D3236' };
+    }
+
+    function refreshMascotFromCurrentData() {
+      const monthFilter = document.getElementById('filter-month')?.value || getCurrentMonthISO();
+      const monthScopedTx = monthFilter
+        ? transactions.filter((t) => t.date && t.date.startsWith(monthFilter))
+        : transactions;
+
+      let totalIncome = 0;
+      let mortgageExpense = 0;
+      monthScopedTx.forEach((t) => {
+        if (t.type === 'income') totalIncome += Number(t.amount);
+        if (t.type === 'expense' && t.category.includes('房貸')) mortgageExpense += Number(t.amount);
+      });
+
+      updateMascotState(getCurrentReferenceMonthlyMortgage(), totalIncome, mortgageExpense);
+    }
+
+    function renderTrackerUI() {
+      const monthFilter = document.getElementById('filter-month').value;
+      const typeFilter = document.getElementById('filter-tx-type').value;
+      const catFilter = document.getElementById('filter-tx-category').value;
+      const searchFilter = document.getElementById('filter-tx-search').value.trim().toLowerCase();
+
+      const monthScopedTx = monthFilter
+        ? transactions.filter((t) => t.date && t.date.startsWith(monthFilter))
+        : transactions;
+
+      let totalIncome = 0;
+      let incomeCount = 0;
+      let totalExpense = 0;
+      let expenseCount = 0;
+      let mortgageExpense = 0;
+
+      monthScopedTx.forEach((t) => {
+        if (t.type === 'income') {
+          totalIncome += Number(t.amount);
+          incomeCount++;
+        } else {
+          totalExpense += Number(t.amount);
+          expenseCount++;
+          if (t.category.includes('房貸')) {
+            mortgageExpense += Number(t.amount);
+          }
+        }
+      });
+
+      const netBalance = totalIncome - totalExpense;
+      const savingsRate = totalIncome > 0 ? Math.round((netBalance / totalIncome) * 100) : 0;
+      const mortgageRatio = totalIncome > 0 ? ((mortgageExpense / totalIncome) * 100).toFixed(1) : '0.0';
+
+      document.getElementById('tracker-total-income').textContent = formatCurrency(totalIncome);
+      document.getElementById('tracker-income-count').textContent = `共 ${incomeCount} 筆收入紀錄`;
+
+      document.getElementById('tracker-total-expense').textContent = formatCurrency(totalExpense);
+      document.getElementById('tracker-expense-count').textContent = `共 ${expenseCount} 筆支出紀錄`;
+
+      const netEl = document.getElementById('tracker-net-balance');
+      netEl.textContent = (netBalance < 0 ? '-' : '') + formatCurrency(Math.abs(netBalance));
+      netEl.className = `text-2xl font-black ${netBalance >= 0 ? 'text-lavender-dark' : 'text-strawberry-dark'}`;
+      document.getElementById('tracker-savings-rate').textContent = `本期儲蓄率：${savingsRate}%`;
+
+      const ratioEl = document.getElementById('tracker-mortgage-ratio');
+      const barEl = document.getElementById('tracker-mortgage-bar');
+      ratioEl.textContent = `${mortgageRatio}%`;
+      const ratioNum = Number(mortgageRatio);
+      barEl.style.width = `${Math.min(100, ratioNum)}%`;
+
+      if (ratioNum === 0) {
+        barEl.className = 'h-full rounded-full bg-slate-300 transition-all duration-500';
+        document.getElementById('tracker-mortgage-status').textContent = '尚無房貸支出或收入紀錄';
+      } else if (ratioNum <= 40) {
+        barEl.className = 'h-full rounded-full bg-mint-dark transition-all duration-500';
+        document.getElementById('tracker-mortgage-status').textContent = '✨ 非常健康！(建議 40% 以內)';
+      } else if (ratioNum <= 55) {
+        barEl.className = 'h-full rounded-full bg-pudding-dark transition-all duration-500';
+        document.getElementById('tracker-mortgage-status').textContent = '🍙 稍微偏高，留意日常開銷喔';
+      } else {
+        barEl.className = 'h-full rounded-full bg-strawberry-dark transition-all duration-500';
+        document.getElementById('tracker-mortgage-status').textContent = '💦 壓力警戒！建議檢視收支結構';
+      }
+
+      // 同步更新頂部小豬吉祥物表情
+      updateMascotState(getCurrentReferenceMonthlyMortgage(), totalIncome, mortgageExpense);
+
+      // 更新甜甜圈圖表
+      renderTrackerDonutChart(monthScopedTx);
+
+      // 渲染明細表格
+      const filteredList = monthScopedTx
+        .filter((t) => (typeFilter === 'all' ? true : t.type === typeFilter))
+        .filter((t) => (catFilter === 'all' ? true : t.category === catFilter))
+        .filter((t) => (!searchFilter ? true : (t.note || '').toLowerCase().includes(searchFilter) || t.category.toLowerCase().includes(searchFilter) || (t.subcategory || '').toLowerCase().includes(searchFilter)))
+        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+      const tbody = document.getElementById('tx-list-tbody');
+      if (filteredList.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-10 text-center text-cocoa-light font-bold text-sm">
+              🐷 找不到符合條件的帳務紀錄，快來寫下第一筆吧！
+            </td>
+          </tr>
+        `;
+      } else {
+        tbody.innerHTML = filteredList.map((tx) => {
+          const isExp = tx.type === 'expense';
+          const meta = getCategoryMeta(tx.type, tx.category);
+          const pillBg = isDarkCocoaMode ? (meta.darkBg || '#3D3236') : meta.bg;
+          const pillText = isDarkCocoaMode ? '#FFF7F2' : meta.color;
+          const subBadge = tx.subcategory
+            ? `<span class="ml-1.5 inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-cream-soft text-cocoa border border-strawberry/60">▸ ${escapeHTML(tx.subcategory)}</span>`
+            : '';
+          return `
+            <tr class="hover:bg-strawberry-light/25 transition">
+              <td class="py-3.5 px-4 sm:px-6 text-cocoa-light font-bold text-xs whitespace-nowrap">${tx.date}</td>
+              <td class="py-3.5 px-4 whitespace-nowrap">
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-black border"
+                  style="background-color: ${pillBg}; color: ${pillText}; border-color: ${meta.color}77">
+                  ${escapeHTML(tx.category)}
+                </span>${subBadge}
+              </td>
+              <td class="py-3.5 px-4 text-cocoa font-bold">${escapeHTML(tx.note)}</td>
+              <td class="py-3.5 px-4 text-right font-black whitespace-nowrap ${isExp ? 'text-strawberry-dark' : 'text-mint-dark'}">
+                ${isExp ? '−' : '＋'} ${formatCurrency(tx.amount)}
+              </td>
+              <td class="py-3.5 px-4 sm:px-6 text-right whitespace-nowrap">
+                <div class="inline-flex items-center gap-1.5">
+                  <button type="button" onclick="editTransaction('${tx.id}')" title="編輯"
+                    class="jelly-btn px-2.5 py-1 rounded-xl bg-lavender-light text-cocoa text-xs font-bold">
+                    ✏️
+                  </button>
+                  <button type="button" onclick="deleteTransaction('${tx.id}')" title="刪除"
+                    class="jelly-btn px-2.5 py-1 rounded-xl bg-strawberry-light text-cocoa text-xs font-bold">
+                    🗑️
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderTrackerDonutChart(scopedTx) {
+      let targetTx = scopedTx.filter((t) => t.type === donutChartMode);
+      const canvas = document.getElementById('tracker-donut-chart');
+      const emptyEl = document.getElementById('donut-empty-state');
+      const legendEl = document.getElementById('donut-legend-list');
+      const backBtn = document.getElementById('btn-donut-back');
+      const subtitleEl = document.getElementById('donut-subtitle');
+
+      if (donutDrilldownCategory) {
+        targetTx = targetTx.filter((t) => t.category === donutDrilldownCategory);
+        backBtn.classList.remove('hidden');
+        subtitleEl.textContent = `目前檢視「${donutDrilldownCategory}」的細分明細佔比 🔍`;
+      } else {
+        backBtn.classList.add('hidden');
+        subtitleEl.textContent = '點擊右側任一分類列，可展開查看「細分明細」花費佔比 ✨';
+      }
+
+      if (trackerDonutChartInstance) {
+        trackerDonutChartInstance.destroy();
+        trackerDonutChartInstance = null;
+      }
+
+      if (targetTx.length === 0) {
+        canvas.classList.add('hidden');
+        emptyEl.classList.remove('hidden');
+        legendEl.innerHTML = `<p class="text-xs font-bold text-cocoa-light text-center py-6">尚無${donutChartMode === 'expense' ? '支出' : '收入'}分類統計喔～</p>`;
+        return;
+      }
+
+      canvas.classList.remove('hidden');
+      emptyEl.classList.add('hidden');
+
+      const grouped = {};
+      let grandTotal = 0;
+      targetTx.forEach((t) => {
+        const key = donutDrilldownCategory
+          ? (t.subcategory || '未指定細分項目')
+          : t.category;
+        grouped[key] = (grouped[key] || 0) + Number(t.amount);
+        grandTotal += Number(t.amount);
+      });
+
+      const subPalette = ['#FF7597', '#F3B63A', '#48B884', '#4EA8DE', '#8C7AE6', '#B565A7', '#FF9F68'];
+      const sortedEntries = Object.entries(grouped).sort((a, b) => b[1] - a[1]);
+      const labels = sortedEntries.map((e) => e[0]);
+      const values = sortedEntries.map((e) => e[1]);
+      const colors = labels.map((name, idx) =>
+        donutDrilldownCategory
+          ? subPalette[idx % subPalette.length]
+          : getCategoryMeta(donutChartMode, name).color
+      );
+
+      trackerDonutChartInstance = new Chart(canvas.getContext('2d'), {
+        type: 'doughnut',
+        data: {
+          labels,
+          datasets: [{
+            data: values,
+            backgroundColor: colors,
+            borderWidth: 3,
+            borderColor: isDarkCocoaMode ? '#32262A' : '#FFFDF7'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const val = ctx.parsed;
+                  const pct = grandTotal > 0 ? ((val / grandTotal) * 100).toFixed(1) : 0;
+                  return ` ${ctx.label}: NT$ ${formatCurrency(val)} (${pct}%)`;
+                }
+              }
+            }
+          }
+        }
+      });
+
+      legendEl.innerHTML = sortedEntries.map(([name, val], idx) => {
+        const barColor = colors[idx];
+        const pct = grandTotal > 0 ? ((val / grandTotal) * 100).toFixed(1) : 0;
+        const clickAttr = !donutDrilldownCategory
+          ? `onclick="drilldownDonutCategory('${name.replace(/'/g, "\\'")}')" title="點擊展開細分明細"`
+          : '';
+        const hoverClass = !donutDrilldownCategory
+          ? 'cursor-pointer p-1.5 rounded-xl hover:bg-strawberry-light/30 transition'
+          : 'p-1';
+        const drillHint = !donutDrilldownCategory ? `<span class="text-[10px] text-strawberry-dark ml-1">▸看細項</span>` : '';
+        return `
+          <div ${clickAttr} class="space-y-1 ${hoverClass}">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-cocoa">${escapeHTML(name)}${drillHint}</span>
+              <span class="font-black text-cocoa">NT$ ${formatCurrency(val)} <span class="text-cocoa-light font-bold">(${pct}%)</span></span>
+            </div>
+            <div class="w-full h-2.5 bg-cream-soft rounded-full overflow-hidden border border-strawberry/40">
+              <div class="h-full rounded-full" style="width: ${pct}%; background-color: ${barColor}"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 載入範例資料、匯出 CSV / JSON 與匯入還原
+    function loadSampleTransactions() {
+      const ym = document.getElementById('filter-month').value || getCurrentMonthISO();
+      const samples = [
+        { id: 'tx_s_' + Date.now() + '_1', type: 'income', amount: 88000, category: '💼 薪資收入', subcategory: '每月固定本薪', date: `${ym}-05`, note: '每月固定本薪' },
+        { id: 'tx_s_' + Date.now() + '_2', type: 'income', amount: 12000, category: '✨ 副業兼職', subcategory: '接案外快', date: `${ym}-10`, note: '週末接案小確幸' },
+        { id: 'tx_s_' + Date.now() + '_3', type: 'expense', amount: 50592, category: '🏠 房貸支出', subcategory: '每月房貸本息', date: `${ym}-12`, note: '房屋貸款月付金 (1200萬)' },
+        { id: 'tx_s_' + Date.now() + '_4', type: 'expense', amount: 7800, category: '🍱 餐飲美食', subcategory: '午餐', date: `${ym}-15`, note: '上班日午餐與便當' },
+        { id: 'tx_s_' + Date.now() + '_5', type: 'expense', amount: 4700, category: '🍱 餐飲美食', subcategory: '買菜食材', date: `${ym}-16`, note: '週末超市生鮮採買' },
+        { id: 'tx_s_' + Date.now() + '_6', type: 'expense', amount: 3200, category: '🚇 交通通勤', subcategory: '捷運/公車', date: `${ym}-18`, note: '通勤月票與交通儲值' },
+        { id: 'tx_s_' + Date.now() + '_7', type: 'expense', amount: 4500, category: '🛍️ 購物娛樂', subcategory: '生活日用品', date: `${ym}-20`, note: '添購居家香氛與小物' }
+      ];
+      transactions = [...samples, ...transactions];
+      saveTransactionsToStorage();
+      updateNavBadge();
+      renderTrackerUI();
+      triggerKawaiiSparkles();
+      showToast('已加入 7 筆含細分明細的可愛範例帳務 ✨');
+    }
+
+    function exportTransactionsCSV() {
+      const headers = ['日期,收支類型,主分類,細分明細,備註說明,金額(NT$)'];
+      const lines = transactions.map((t) =>
+        `${t.date},${t.type === 'expense' ? '支出' : '收入'},"${t.category}","${(t.subcategory || '').replace(/"/g, '""')}","${(t.note || '').replace(/"/g, '""')}",${t.amount}`
+      );
+      const csvContent = '\uFEFF' + headers.concat(lines).join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `窩窩存錢手帳明細_${getTodayISO()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('已匯出記帳 CSV 檔案 📊');
+    }
+
+    function exportTransactionsJSON() {
+      const dataStr = JSON.stringify(transactions, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `窩窩存錢手帳備份_${getTodayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('已匯出 JSON 備份檔 💾');
+    }
+
+    function importTransactionsJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed)) throw new Error('格式錯誤');
+          transactions = parsed;
+          saveTransactionsToStorage();
+          updateNavBadge();
+          renderTrackerUI();
+          triggerKawaiiSparkles();
+          showToast(`成功還原 ${parsed.length} 筆可愛帳務紀錄！`);
+        } catch (err) {
+          showToast('匯入失敗：請確認選擇的是正確的 JSON 備份檔', 'error');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // 6.5 功能三：與老大旅遊紀錄＆生活點滴完整邏輯
+    // =========================================================================
+    const TRAVEL_STORAGE_KEY = 'kawaii_couple_travel_scrapbook_v1';
+
+    const TRAVEL_TAGS = [
+      { name: '✈️ 甜蜜小旅行', color: '#FF7597', bg: '#FFE5EC', darkBg: '#4D2D37' },
+      { name: '🍰 美食約會日', color: '#F3B63A', bg: '#FFF6D6', darkBg: '#4A3C22' },
+      { name: '🏡 窩窩生活日常', color: '#48B884', bg: '#E3F9EE', darkBg: '#234236' },
+      { name: '💍 特別紀念日', color: '#8C7AE6', bg: '#F1EEFC', darkBg: '#38314D' }
+    ];
+
+    const TRAVEL_MOODS = [
+      '🥰 超級幸福',
+      '☀️ 晴空萬里',
+      '😂 笑到肚子痛',
+      '🤤 吃超飽滿足',
+      '🌧️ 雨天浪漫散步',
+      '🛋️ 宅家耍廢充電'
+    ];
+
+    let travelPosts = [];
+    let currentTravelDraftPhotos = []; // 暫存正在編輯/新增的 base64 壓縮照片陣列
+    let selectedTravelTag = '✈️ 甜蜜小旅行';
+    let selectedTravelMood = '🥰 超級幸福';
+
+    // 內建手繪SVG旅遊紀念明信片圖 (當作預設範例回憶的可愛插畫)
+    function createSamplePostcardSVG(title, bgStart, bgEnd, emoji) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="380" viewBox="0 0 600 380">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${bgStart}"/>
+            <stop offset="100%" stop-color="${bgEnd}"/>
+          </linearGradient>
+        </defs>
+        <rect width="600" height="380" rx="24" fill="url(#g)"/>
+        <circle cx="95" cy="85" r="42" fill="#FFFFFF" fill-opacity="0.45"/>
+        <circle cx="515" cy="295" r="58" fill="#FFFFFF" fill-opacity="0.35"/>
+        <text x="300" y="175" font-size="82" text-anchor="middle">${emoji}</text>
+        <text x="300" y="250" font-family="sans-serif" font-weight="bold" font-size="24" fill="#5C4B51" text-anchor="middle">${title}</text>
+        <text x="300" y="288" font-family="sans-serif" font-size="15" fill="#8E7880" text-anchor="middle">♡ 窩窩存錢手帳・與老大的專屬回憶明信片 ♡</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    function loadTravelPostsFromStorage() {
+      try {
+        const raw = localStorage.getItem(TRAVEL_STORAGE_KEY);
+        if (raw) {
+          travelPosts = JSON.parse(raw);
+        } else {
+          const today = getTodayISO();
+          const ym = getCurrentMonthISO();
+          const year = ym.slice(0, 4);
+          travelPosts = [
+            {
+              id: 'trv_init_1',
+              tag: '✈️ 甜蜜小旅行',
+              title: '跟老大一起去看海＆吃現烤鬆餅 🌊',
+              date: today,
+              location: '北海岸海景咖啡廳',
+              mood: '☀️ 晴空萬里',
+              content: '今天難得兩個人都放假，跟老大一路沿著海岸線兜風！下午找到一間可以看到整片藍海的玻璃屋咖啡廳，鬆餅外酥內軟超好吃，兩個人邊看海邊聊未來新家的裝潢靈感，覺得努力存錢一起築夢真的很幸福 💕',
+              photos: [
+                createSamplePostcardSVG('北海岸看海兜風約會', '#FFE5EC', '#FFF6D6', '🌊')
+              ]
+            },
+            {
+              id: 'trv_init_2',
+              tag: '🏡 窩窩生活日常',
+              title: '週末一起逛家具店＆煮晚餐小確幸 🍲',
+              date: `${ym}-08`,
+              location: '我們的溫暖小窩',
+              mood: '🥰 超級幸福',
+              content: '晚上跟老大一起去超市買菜，回家合力煮了暖呼呼的番茄牛肉鍋！雖然只是平凡的週末日常，但有老大在身邊一起規劃生活、一起記帳存錢，每一天都變得閃閃發亮 ✨',
+              photos: [
+                createSamplePostcardSVG('跟老大的居家晚餐約會', '#E3F9EE', '#F1EEFC', '🍲')
+              ]
+            }
+          ];
+          saveTravelPostsToStorage();
+        }
+      } catch (e) {
+        travelPosts = [];
+      }
+      updateTravelNavBadge();
+      populateTravelYearDropdown();
+    }
+
+    function saveTravelPostsToStorage() {
+      try {
+        localStorage.setItem(TRAVEL_STORAGE_KEY, JSON.stringify(travelPosts));
+      } catch (e) {
+        showToast('瀏覽器儲存空間已滿，建議減少單篇照片數量或先備份 JSON 喔！', 'error');
+      }
+    }
+
+    function updateTravelNavBadge() {
+      const badge = document.getElementById('nav-travel-badge');
+      if (badge) badge.textContent = travelPosts.length;
+    }
+
+    function renderTravelFormPills() {
+      const tagContainer = document.getElementById('travel-tag-pills');
+      if (tagContainer) {
+        tagContainer.innerHTML = TRAVEL_TAGS.map((t) => {
+          const isSel = t.name === selectedTravelTag;
+          const activeBg = isDarkCocoaMode ? t.darkBg : t.bg;
+          const inactiveBg = isDarkCocoaMode ? '#291F22' : '#FFFDF7';
+          const textColor = isDarkCocoaMode ? '#FFF7F2' : '#5C4B51';
+          const style = isSel
+            ? `border-color:${t.color};background-color:${activeBg};color:${textColor};box-shadow:0 3px 0 ${t.color}66;`
+            : `border-color:${isDarkCocoaMode ? '#59454D' : '#F3D8DF'};background-color:${inactiveBg};color:${textColor};`;
+          return `<button type="button" onclick="selectTravelTag('${t.name}')" style="${style}"
+            class="jelly-btn px-3 py-2 rounded-xl border-2 text-xs font-bold text-left truncate">
+            ${t.name}
+          </button>`;
+        }).join('');
+      }
+
+      const moodContainer = document.getElementById('travel-mood-pills');
+      if (moodContainer) {
+        moodContainer.innerHTML = TRAVEL_MOODS.map((m) => {
+          const isSel = m === selectedTravelMood;
+          const cls = isSel
+            ? 'bg-strawberry-dark text-white border-strawberry-dark shadow-xs'
+            : 'bg-cream-soft text-cocoa border-strawberry/60 hover:border-strawberry-dark';
+          return `<button type="button" onclick="selectTravelMood('${m}')"
+            class="jelly-btn px-2.5 py-1 rounded-full border text-[11px] font-bold ${cls}">
+            ${m}
+          </button>`;
+        }).join('');
+      }
+    }
+
+    function selectTravelTag(tagName) {
+      selectedTravelTag = tagName;
+      document.getElementById('travel-tag').value = tagName;
+      renderTravelFormPills();
+    }
+
+    function selectTravelMood(mood) {
+      selectedTravelMood = mood;
+      document.getElementById('travel-mood').value = mood;
+      renderTravelFormPills();
+    }
+
+    // 自動壓縮圖片至適合 localStorage 儲存的尺寸 (最大寬度 960px, JPEG 0.78)
+    function compressImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 960;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', 0.78));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleTravelPhotoUpload(event) {
+      const files = Array.from(event.target.files || []);
+      if (files.length === 0) return;
+
+      const remainSlots = 6 - currentTravelDraftPhotos.length;
+      if (remainSlots <= 0) {
+        showToast('每篇日記最多放 6 張甜蜜照片喔！', 'error');
+        event.target.value = '';
+        return;
+      }
+
+      const toProcess = files.slice(0, remainSlots);
+      for (const file of toProcess) {
+        try {
+          const compressedDataUrl = await compressImageFile(file);
+          currentTravelDraftPhotos.push(compressedDataUrl);
+        } catch (err) {
+          showToast(`無法讀取照片「${file.name}」`, 'error');
+        }
+      }
+
+      renderTravelPhotoPreviews();
+      event.target.value = '';
+      showToast(`已放上 ${toProcess.length} 張甜蜜照片 📸`);
+    }
+
+    function removeDraftPhoto(index) {
+      currentTravelDraftPhotos.splice(index, 1);
+      renderTravelPhotoPreviews();
+    }
+
+    function renderTravelPhotoPreviews() {
+      const grid = document.getElementById('travel-photo-preview-grid');
+      if (!grid) return;
+      if (currentTravelDraftPhotos.length === 0) {
+        grid.innerHTML = '';
+        return;
+      }
+      grid.innerHTML = currentTravelDraftPhotos.map((src, idx) => `
+        <div class="relative group aspect-square rounded-xl overflow-hidden border-2 border-strawberry bg-white">
+          <img src="${src}" alt="預覽照片 ${idx + 1}" class="w-full h-full object-cover" />
+          <button type="button" onclick="removeDraftPhoto(${idx})" title="移除這張照片"
+            class="absolute top-1 right-1 w-6 h-6 rounded-full bg-strawberry-dark text-white text-xs font-black flex items-center justify-center shadow-xs">
+            ✕
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function handleTravelSubmit(e) {
+      e.preventDefault();
+      const editId = document.getElementById('travel-edit-id').value;
+      const title = document.getElementById('travel-title').value.trim();
+      const date = document.getElementById('travel-date').value;
+      const location = document.getElementById('travel-location').value.trim() || '甜蜜約會地點';
+      const content = document.getElementById('travel-content').value.trim();
+      const tag = document.getElementById('travel-tag').value;
+      const mood = document.getElementById('travel-mood').value;
+
+      if (!title || !content) {
+        showToast('請填寫標題與故事內容喔！', 'error');
+        return;
+      }
+
+      if (editId) {
+        const idx = travelPosts.findIndex((p) => p.id === editId);
+        if (idx !== -1) {
+          travelPosts[idx] = {
+            ...travelPosts[idx],
+            tag,
+            title,
+            date,
+            location,
+            mood,
+            content,
+            photos: [...currentTravelDraftPhotos]
+          };
+          showToast('已更新與老大的這篇回憶 ✨');
+        }
+        cancelEditTravel();
+      } else {
+        const newPost = {
+          id: 'trv_' + Date.now(),
+          tag,
+          title,
+          date,
+          location,
+          mood,
+          content,
+          photos: [...currentTravelDraftPhotos]
+        };
+        travelPosts.unshift(newPost);
+        triggerKawaiiSparkles();
+        showToast('已把與老大的甜蜜回憶收藏進手帳囉 💕');
+        document.getElementById('travel-title').value = '';
+        document.getElementById('travel-location').value = '';
+        document.getElementById('travel-content').value = '';
+        currentTravelDraftPhotos = [];
+        renderTravelPhotoPreviews();
+      }
+
+      saveTravelPostsToStorage();
+      updateTravelNavBadge();
+      populateTravelYearDropdown();
+      renderTravelScrapbook();
+    }
+
+    function editTravelPost(id) {
+      const post = travelPosts.find((p) => p.id === id);
+      if (!post) return;
+
+      document.getElementById('travel-edit-id').value = post.id;
+      document.getElementById('travel-form-title').textContent = '修改與老大的這篇回憶';
+      document.getElementById('travel-submit-btn').innerHTML = `<span>💾</span><span>儲存回憶修改</span>`;
+      document.getElementById('btn-cancel-travel-edit').classList.remove('hidden');
+
+      selectedTravelTag = post.tag || TRAVEL_TAGS[0].name;
+      selectedTravelMood = post.mood || TRAVEL_MOODS[0];
+      document.getElementById('travel-tag').value = selectedTravelTag;
+      document.getElementById('travel-mood').value = selectedTravelMood;
+      renderTravelFormPills();
+
+      document.getElementById('travel-title').value = post.title;
+      document.getElementById('travel-date').value = post.date;
+      document.getElementById('travel-location').value = post.location || '';
+      document.getElementById('travel-content').value = post.content;
+      currentTravelDraftPhotos = Array.isArray(post.photos) ? [...post.photos] : [];
+      renderTravelPhotoPreviews();
+
+      document.getElementById('travel-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function cancelEditTravel() {
+      document.getElementById('travel-edit-id').value = '';
+      document.getElementById('travel-form-title').textContent = '記錄與老大的小旅行＆日常';
+      document.getElementById('travel-submit-btn').innerHTML = `<span>💕</span><span>收藏進與老大的旅遊手帳！</span>`;
+      document.getElementById('btn-cancel-travel-edit').classList.add('hidden');
+      document.getElementById('travel-title').value = '';
+      document.getElementById('travel-location').value = '';
+      document.getElementById('travel-content').value = '';
+      document.getElementById('travel-date').value = getTodayISO();
+      currentTravelDraftPhotos = [];
+      renderTravelPhotoPreviews();
+    }
+
+    function deleteTravelPost(id) {
+      openCustomModal('刪除這篇回憶日記', '確定要把這篇與老大的旅遊/生活日記從手帳移除嗎？', () => {
+        travelPosts = travelPosts.filter((p) => p.id !== id);
+        saveTravelPostsToStorage();
+        updateTravelNavBadge();
+        populateTravelYearDropdown();
+        renderTravelScrapbook();
+        showToast('已刪除該篇回憶紀錄');
+      });
+    }
+
+    function populateTravelYearDropdown() {
+      const yearSelect = document.getElementById('travel-filter-year');
+      if (!yearSelect) return;
+      const currentVal = yearSelect.value;
+      const yearsSet = new Set([getTodayISO().slice(0, 4)]);
+      travelPosts.forEach((p) => {
+        if (p.date && p.date.length >= 4) yearsSet.add(p.date.slice(0, 4));
+      });
+      const sortedYears = Array.from(yearsSet).sort((a, b) => b.localeCompare(a));
+      yearSelect.innerHTML = `<option value="all">🌟 全部年份</option>` +
+        sortedYears.map((y) => `<option value="${y}">${y} 年</option>`).join('');
+      if (sortedYears.includes(currentVal) || currentVal === 'all') {
+        yearSelect.value = currentVal;
+      }
+    }
+
+    function onTravelYearFilterChange() {
+      renderTravelScrapbook();
+    }
+
+    function openPhotoLightbox(imgSrc, caption) {
+      document.getElementById('lightbox-img').src = imgSrc;
+      document.getElementById('lightbox-caption').textContent = caption || '📸 與老大的甜蜜回憶';
+      document.getElementById('photo-lightbox-modal').classList.remove('hidden');
+    }
+
+    function closePhotoLightbox() {
+      document.getElementById('photo-lightbox-modal').classList.add('hidden');
+      document.getElementById('lightbox-img').src = '';
+    }
+
+    function getTravelTagMeta(tagName) {
+      return TRAVEL_TAGS.find((t) => t.name === tagName) || TRAVEL_TAGS[0];
+    }
+
+    function renderTravelScrapbook() {
+      const yearFilter = document.getElementById('travel-filter-year')?.value || 'all';
+      const monthFilter = document.getElementById('travel-filter-month')?.value || 'all';
+      const searchFilter = (document.getElementById('travel-filter-search')?.value || '').trim().toLowerCase();
+
+      const filtered = travelPosts
+        .filter((p) => (yearFilter === 'all' ? true : (p.date || '').startsWith(yearFilter)))
+        .filter((p) => (monthFilter === 'all' ? true : (p.date || '').slice(5, 7) === monthFilter))
+        .filter((p) => {
+          if (!searchFilter) return true;
+          return (p.title || '').toLowerCase().includes(searchFilter) ||
+            (p.content || '').toLowerCase().includes(searchFilter) ||
+            (p.location || '').toLowerCase().includes(searchFilter) ||
+            (p.tag || '').toLowerCase().includes(searchFilter);
+        })
+        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+      const totalPhotos = filtered.reduce((sum, p) => sum + (Array.isArray(p.photos) ? p.photos.length : 0), 0);
+      const pill = document.getElementById('travel-summary-pill');
+      if (pill) {
+        pill.textContent = `💕 共 ${filtered.length} 篇故事 · ${totalPhotos} 張拍立得`;
+      }
+
+      const container = document.getElementById('travel-timeline-container');
+      if (!container) return;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="kawaii-card p-10 text-center space-y-2">
+            <div class="text-4xl">✈️🧸</div>
+            <p class="text-base font-black text-cocoa">這個時間區間還沒有與老大的紀錄喔！</p>
+            <p class="text-xs font-medium text-cocoa-light">快從左邊寫下你們的旅遊故事、放上合照吧 💕</p>
+          </div>
+        `;
+        return;
+      }
+
+      // 依「YYYY 年 MM 月」自動分組，方便檢視每日、每月、每年的生活軌跡
+      const groups = {};
+      filtered.forEach((post) => {
+        const ym = (post.date || getTodayISO()).slice(0, 7);
+        if (!groups[ym]) groups[ym] = [];
+        groups[ym].push(post);
+      });
+
+      const sortedYmKeys = Object.keys(groups).sort((a, b) => b.localeCompare(a));
+
+      container.innerHTML = sortedYmKeys.map((ym) => {
+        const [yr, mo] = ym.split('-');
+        const postsInMonth = groups[ym];
+
+        const cardsHtml = postsInMonth.map((post) => {
+          const meta = getTravelTagMeta(post.tag);
+          const pillBg = isDarkCocoaMode ? meta.darkBg : meta.bg;
+          const pillText = isDarkCocoaMode ? '#FFF7F2' : meta.color;
+          const photos = Array.isArray(post.photos) ? post.photos : [];
+
+          const photoGalleryHtml = photos.length > 0
+            ? `<div class="grid ${photos.length === 1 ? 'grid-cols-1' : 'grid-cols-2 sm:grid-cols-3'} gap-2.5 pt-2">
+                ${photos.map((src, idx) => `
+                  <div onclick="openPhotoLightbox('${src}', '${escapeHTML(post.title)} (${post.date})')"
+                    class="cursor-pointer group relative rounded-2xl overflow-hidden border-2 border-strawberry/60 bg-white p-1.5 shadow-xs hover:scale-[1.02] transition">
+                    <div class="aspect-[4/3] rounded-xl overflow-hidden bg-cream-soft">
+                      <img src="${src}" alt="旅遊照片 ${idx + 1}" class="w-full h-full object-cover" />
+                    </div>
+                    <div class="pt-1 text-center text-[10px] font-bold text-cocoa-light">
+                      📷 點擊放大拍立得 #${idx + 1}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>`
+            : '';
+
+          return `
+            <article class="kawaii-card p-5 space-y-3">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div class="space-y-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-black border"
+                      style="background-color:${pillBg};color:${pillText};border-color:${meta.color}77">
+                      ${escapeHTML(post.tag || '✈️ 甜蜜小旅行')}
+                    </span>
+                    <span class="text-xs font-black text-cocoa-light">📅 ${post.date}</span>
+                    ${post.location ? `<span class="text-xs font-bold text-strawberry-dark">📍 ${escapeHTML(post.location)}</span>` : ''}
+                    ${post.mood ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-cream-soft border border-strawberry/50 text-cocoa">${escapeHTML(post.mood)}</span>` : ''}
+                  </div>
+                  <h4 class="text-lg font-black text-cocoa pt-0.5">${escapeHTML(post.title)}</h4>
+                </div>
+
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" onclick="editTravelPost('${post.id}')" title="編輯文章"
+                    class="jelly-btn px-2.5 py-1 rounded-xl bg-lavender-light text-cocoa text-xs font-bold">
+                    ✏️
+                  </button>
+                  <button type="button" onclick="deleteTravelPost('${post.id}')" title="刪除文章"
+                    class="jelly-btn px-2.5 py-1 rounded-xl bg-strawberry-light text-cocoa text-xs font-bold">
+                    🗑️
+                  </button>
+                </div>
+              </div>
+
+              <p class="text-sm font-medium text-cocoa whitespace-pre-line leading-relaxed bg-cream-soft/60 p-3.5 rounded-2xl border border-dashed border-strawberry/50">${escapeHTML(post.content)}</p>
+
+              ${photoGalleryHtml}
+            </article>
+          `;
+        }).join('');
+
+        return `
+          <div class="space-y-3">
+            <div class="flex items-center gap-2.5 px-1">
+              <span class="px-3.5 py-1 rounded-full text-xs font-black bg-strawberry-dark text-white shadow-xs">
+                🗓️ ${yr} 年 ${Number(mo)} 月
+              </span>
+              <span class="text-xs font-bold text-cocoa-light">共 ${postsInMonth.length} 篇點滴</span>
+              <div class="flex-1 border-t-2 border-dashed border-strawberry/50"></div>
+            </div>
+            <div class="space-y-4">
+              ${cardsHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function exportTravelJSON() {
+      const dataStr = JSON.stringify(travelPosts, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `與老大旅遊生活回憶錄_${getTodayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('已匯出與老大的旅遊回憶錄 JSON 備份 💾');
+    }
+
+    function importTravelJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed)) throw new Error('格式錯誤');
+          travelPosts = parsed;
+          saveTravelPostsToStorage();
+          updateTravelNavBadge();
+          populateTravelYearDropdown();
+          renderTravelScrapbook();
+          triggerKawaiiSparkles();
+          showToast(`成功匯入 ${parsed.length} 篇與老大的甜蜜回憶 💕`);
+        } catch (err) {
+          showToast('匯入失敗：請確認選擇的是正確的回憶錄 JSON 檔案', 'error');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // 7. 頁面初始化
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadCategoriesFromStorage();
+      bindMortgageInputs();
+      syncMortgageInputsUI();
+
+      document.getElementById('tx-date').value = getTodayISO();
+      document.getElementById('filter-month').value = getCurrentMonthISO();
+      document.getElementById('filter-month').addEventListener('change', renderTrackerUI);
+
+      // 初始化與老大旅遊紀錄表單與資料
+      document.getElementById('travel-date').value = getTodayISO();
+      renderTravelFormPills();
+      loadTravelPostsFromStorage();
+
+      setTransactionType('expense');
+      populateFilterCategoryDropdown();
+      loadTransactionsFromStorage();
+
+      calculateAndRenderMortgage();
+      renderTrackerUI();
+      renderTravelScrapbook();
+    });
+  </script>
+</body>
+</html>
